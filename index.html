@@ -79,6 +79,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .grid .cn{position:sticky;top:0;left:0;z-index:7;background:var(--hd);border-color:var(--line)}
 .grid .on{background:var(--hdon);color:var(--sel);font-weight:600}
 .k-w{background:var(--wall);border-color:transparent!important}
+.k-safe{background:light-dark(#fff0d6,#3a2814)}
+.k-fire{background:#4a220e;color:#ffd27a;font-weight:700;box-shadow:inset 0 0 10px rgba(255,140,0,.85);animation:fire 1.2s ease-in-out infinite alternate}
+@keyframes fire{to{box-shadow:inset 0 0 14px rgba(255,190,40,1)}}
+@media (prefers-reduced-motion:reduce){.k-fire{animation:none}}
 .k-bz{background:light-dark(#f8d7da,#4a1f24)}
 .k-dr{background:#b8860b;color:#fff;font-weight:700;cursor:pointer}
 .k-t{background:var(--good)}
@@ -201,6 +205,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 @keyframes myth{50%{box-shadow:0 0 0 2px #ffe866,0 0 18px 8px rgba(255,215,0,.95),inset 0 0 14px rgba(255,235,90,.9)}}
 @keyframes mythme{50%{box-shadow:inset 0 0 0 2px var(--sel),0 0 0 2px #ffe866,0 0 18px 8px rgba(255,215,0,.95),inset 0 0 16px rgba(255,235,90,.9)}}
 @media (prefers-reduced-motion:reduce){.myth{animation:none}}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}.chk input{width:18px;height:18px}
 .lerr{color:var(--badt);font-weight:600;min-height:1.4em;margin:0}
 .fl input:disabled{opacity:.7}
 .hire{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:6px}
@@ -320,6 +325,8 @@ const SHEETS=[
 const ZONES=SHEETS.filter(s=>s.id!=='doc').map(s=>s.id),DUNS=ZONES.slice(1);
 const lvOf=sid=>SHEETS.find(s=>s.id===sid)?.lv||0;
 const radOf=sid=>lvOf(sid)>=7?4.5:5.5;
+const safe=(sid,x,y)=>!!W[sid]?.fires?.some(([a,b])=>Math.max(Math.abs(x-a),Math.abs(y-b))<=2);
+function randFreeM(sid){let q=randFree(sid);for(let i=0;i<30&&safe(sid,...q);i++)q=randFree(sid);return q}
 const inB=(w,x,y)=>!!w.broom&&x>=w.broom.x&&x<w.broom.x+w.broom.w&&y>=w.broom.y&&y<w.broom.y+w.broom.h;
 const SN=id=>SHEETS.find(s=>s.id===id).n;
 const BOTS=[
@@ -493,6 +500,7 @@ const SPRV={zombie:['skel',{w:'#9bbf7a',g:'#6e8f52'}],hobgob:['goblin',{g:'#d982
  minotaur:['ogre',{t:'#7a4a2a',d:'#4f2e17',l:'#3a2a1a',c:'#c9c9c9'}],wraith:['rogue',{h:'#3b2b5e',d:'#120a24',w:'#9ff0ff'}],troll:['orc',{o:'#4f7f6f',m:'#3a5a4f',b:'#2b3b33',r:'#ffcc00'}],
  keeper:['fighter',{m:'#8a8f99',r:'#f2c230',b:'#5b4a2b',w:'#f2c230'}],dragon:['ogre',{t:'#c0392b',d:'#7b1d14',w:'#ffd400',l:'#4a0f0a',c:'#f2c230'}]};
 for(const[id,[b,o]]of Object.entries(SPRV))SPR[id]={p:{...SPR[b].p,...o},a:SPR[b].a};
+SPR.fire={p:{r:'#e8501e',y:'#ffc52e',w:'#fff3b0',b:'#7a4a24'},a:["............",".....r......","....rr..r...","...ryr.rr...","...ryyrryr..","..ryyyyyyr..","..ryywwyyr..","...ryyyyr...","..bbrrrrbb..",".bbbbbbbbbb.","..bb....bb..","............"]};
 SPR.elev={p:{m:'#5d6670',w:'#c9d1d9',y:'#f2c230'},a:["............",".mmmmmmmmmm.",".mmmmyymmmm.",".mmmmmmmmmm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mmmmmmmmmm."]};
 const SP={};
 for(const[id,{p,a}]of Object.entries(SPR)){const c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');
@@ -561,7 +569,11 @@ function buildDungeon(S0){
   door=[28,13];let bi=0,bd=99;rooms.forEach((o,i)=>{if(i===0)return;const[a,b]=c(o),d=Math.abs(27-a)+Math.abs(13-b);if(d<bd){bd=d;bi=i}});
   const[a,b]=c(rooms[bi]);for(let x=Math.min(a,27);x<=27;x++)g[13][x]=g[13][x]==='<'?'<':'.';for(let y=Math.min(b,13);y<=Math.max(b,13);y++)if(g[y][a]!=='<'&&g[y][a]!=='>')g[y][a]='.';
   g[13][28]='D';}
- return{g,links,rooms,dun:1,npcs:{},broom,door};
+ /* 모닥불: 층마다 1~3개, 입구·계단 방·열쇠지기 방 제외. 주변 2칸이 안전지대 */
+ const nf=L>=8?3:L>=4?2:1,far=S0.fin?rooms.reduce((b,o,i)=>i&&Math.abs(o.x-rooms[0].x)+Math.abs(o.y-rooms[0].y)>Math.abs(rooms[b].x-rooms[0].x)+Math.abs(rooms[b].y-rooms[0].y)?i:b,1):-1;
+ const cand=rooms.map((o,i)=>i).filter(i=>i>0&&i<rooms.length-1&&i!==far),fires=[];
+ for(let k=0;k<nf&&cand.length;k++){const i=cand[Math.floor((k+1)*cand.length/(nf+1))],[fx,fy]=c(rooms[i]);if(g[fy][fx]==='.'&&!fires.some(f=>f[0]===fx&&f[1]===fy)){g[fy][fx]='F';fires.push([fx,fy])}}
+ return{g,links,rooms,dun:1,npcs:{},broom,door,fires};
 }
 
 /* ---------- 상태 ---------- */
@@ -590,7 +602,7 @@ function initWorld(){
  for(const s of SHEETS){if(!s.seed||S.w[s.id])continue;
   const st=S.w[s.id]={m:[],c:[],seen:Array(COLS*ROWS).fill(0)};
   for(let i=0;i<4;i++){const[x,y]=randFree(s.id);st.c.push({x,y,o:0})}
-  for(let i=0;i<s.cnt;i++){const t=s.pool[rnd(s.pool.length)],[x,y]=randFree(s.id);st.m.push({t,x,y,hp:MON[t].hp,dead:false,r:0,na:0})}
+  for(let i=0;i<s.cnt;i++){const t=s.pool[rnd(s.pool.length)],[x,y]=randFreeM(s.id);st.m.push({t,x,y,hp:MON[t].hp,dead:false,r:0,na:0})}
   if(s.boss){const w=W[s.id],o=w.broom||w.rooms.at(-1),x=o.x+(o.w>>1),y=o.y+(o.h>>1);st.m.push({t:s.boss,x,y,hp:MON[s.boss].hp,dead:false,r:0,na:0,home:[x,y]})}
   if(s.fin){const w=W[s.id],[ux,uy]=[w.rooms[0].x,w.rooms[0].y];let o=w.rooms[1],bd=-1;for(const q of w.rooms.slice(1)){const d=Math.abs(q.x-ux)+Math.abs(q.y-uy);if(d>bd){bd=d;o=q}}
    let x=o.x+(o.w>>1),y=o.y+(o.h>>1);if(occupied(s.id,x,y))[x,y]=randFree(s.id);st.m.push({t:'keeper',x,y,hp:MON.keeper.hp,dead:false,r:0,na:0,home:[x,y]})}
@@ -657,7 +669,7 @@ function die(){
 const visible=(x,y)=>{const w=W[S.p.s];return!w.dun||(Math.hypot(x-S.p.x,y-S.p.y)<=radOf(S.p.s)&&(S.p.key||!inB(w,x,y)))};
 function respawn(){const now=Date.now();
  for(const s of SHEETS){const st=S.w[s.id];if(!st||!st.m)continue;
-  for(const m of st.m)if(m.dead&&now>=m.r){const[x,y]=m.home&&!occupied(s.id,...m.home)?m.home:randFree(s.id);if(s.id===S.p.s&&visible(x,y))continue;Object.assign(m,{x,y,hp:MON[m.t].hp,dead:false})}}}
+  for(const m of st.m)if(m.dead&&now>=m.r){const[x,y]=m.home&&!occupied(s.id,...m.home)?m.home:randFreeM(s.id);if(s.id===S.p.s&&visible(x,y))continue;Object.assign(m,{x,y,hp:MON[m.t].hp,dead:false})}}}
 function reveal(){const p=S.p,st=S.w[p.s];if(!W[p.s].dun)return;
  for(let y=Math.max(0,p.y-6);y<=Math.min(ROWS-1,p.y+6);y++)for(let x=Math.max(0,p.x-6);x<=Math.min(COLS-1,p.x+6);x++)if(Math.hypot(x-p.x,y-p.y)<=radOf(p.s)&&(p.key||!inB(W[p.s],x,y)))st.seen[y*COLS+x]=1;
  if(p.key)markBoss(p.s)}
@@ -674,11 +686,12 @@ function act(dx,dy){
  const p=S.p,sid=p.s,w=W[sid],st=S.w[sid],nx=p.x+dx,ny=p.y+dy,key=K(nx,ny),now=Date.now();
  S.sel=null;
  if(nx<0||ny<0||nx>=COLS||ny>=ROWS){renderAll();return}
- const m=st.m.find(m=>!m.dead&&m.x===nx&&m.y===ny);if(m){nextAct=tn+700;attack(m);return endTurn()}
+ const m=st.m.find(m=>!m.dead&&m.x===nx&&m.y===ny);if(m){if(safe(sid,p.x,p.y)){toast('모닥불 곁에서는 공격할 수 없습니다. 안전지대 밖으로 나가세요');renderAll();return}nextAct=tn+700;attack(m);return endTurn()}
  if(w.npcs[key]){npc(w.npcs[key]);renderAll();return}
  const c=st.c.find(c=>c.x===nx&&c.y===ny&&!(c.o>now));if(c){openChest(c,sid);if(!amHost(sid))emitEv('chest',{s:sid,i:st.c.indexOf(c)});return endTurn()}
  if(w.links[key])return travel(w.links[key]);
- if(pass(w.g[ny][nx])){p.x=nx;p.y=ny;return endTurn()}
+ if(w.g[ny][nx]==='F'){toast('따뜻한 모닥불. 주변 2칸 안에서는 몬스터도 나도 공격할 수 없습니다');renderAll();return}
+ if(pass(w.g[ny][nx])){const was=safe(sid,p.x,p.y);p.x=nx;p.y=ny;const now2=safe(sid,nx,ny);if(now2!==was)log(now2?'모닥불 곁에 들어왔습니다. 몬스터가 공격하지 않지만, 여기서는 공격도 할 수 없습니다':'모닥불 곁을 벗어났습니다',now2?'good':'sys');return endTurn()}
  if(w.g[ny][nx]==='D')toast('단단한 벽… 아니, 열쇠 구멍이 있다. 열쇠지기가 가진 열쇠가 필요하다');
  renderAll();
 }
@@ -702,7 +715,7 @@ function skill(){
  if(p.c==='fighter'){const h=heal(roll(1,10)+p.lv);log(`${p.name} 재정비: 1d10+${p.lv} → HP +${h}`,'good')}
  else if(p.c==='cleric'){const h=heal(roll(1,8)+md(p.st[4]));log(`${p.name} 상처 치료: 1d8${sg(md(p.st[4]))} → HP +${h}`,'good')}
  else if(p.c==='rogue'){p.hide=true;log(`${p.name} 은신 — 다음 공격이 유리하고 기습 피해가 추가됩니다`)}
- else{const st=S.w[p.s];let t=null,bd=99;for(const m of st.m){if(m.dead||!visible(m.x,m.y))continue;const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<=6&&d<bd){bd=d;t=m}}
+ else{if(safe(p.s,p.x,p.y))return toast('모닥불 곁에서는 공격 기술을 쓸 수 없습니다');const st=S.w[p.s];let t=null,bd=99;for(const m of st.m){if(m.dead||!visible(m.x,m.y))continue;const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<=6&&d<bd){bd=d;t=m}}
   if(!t)return toast('6칸 안에 보이는 대상이 없습니다');
   const ds=[0,0,0].map(()=>roll(1,4)+1),tot=ds.reduce((a,b)=>a+b);lastRoll=`매직 미사일: ${ds.join(' + ')} = ${tot}`;
   log(`${p.name} 매직 미사일 → ${MON[t.t].n}: ${ds.join('+')} = ${tot}`,'good');doHit(t,tot)}
@@ -881,8 +894,9 @@ function compTick(){
   if(c.c==='cleric'&&!c.cd){const pool=[p,...S.cp.filter(x=>!x.down)].filter(e=>e.hp>0&&e.hp<e.max*.5);
    if(pool.length){const e=pool[0],h=Math.min(e.max-e.hp,roll(1,8)+md(C.st[4]));e.hp+=h;c.cd=6;log(`${c.n} 상처 치료 → ${e===p?p.name:e.n} HP +${h}`,'good');continue}}
   let tg=null,bd=99;for(const m of st.m){if(m.dead)continue;const d=man(m.x,m.y,c.x,c.y);if(d<bd){bd=d;tg=m}}
-  if(c.c==='wizard'&&!c.cd&&tg&&visible(tg.x,tg.y)&&Math.hypot(tg.x-c.x,tg.y-c.y)<=6){const tot=[0,0,0].reduce(a=>a+roll(1,4)+1,0);c.cd=4;log(`${c.n} 매직 미사일 → ${MON[tg.t].n}: 피해 ${tot}`,'good');doHit(tg,tot);continue}
-  if(tg&&bd===1){const a=d20(b,MON[tg.t].ac),line=`${c.n} → ${MON[tg.t].n}: d20(${a.raw})${sg(b)} = ${a.v}`;
+  const cs=safe(sid,c.x,c.y);
+  if(c.c==='wizard'&&!cs&&!c.cd&&tg&&visible(tg.x,tg.y)&&Math.hypot(tg.x-c.x,tg.y-c.y)<=6){const tot=[0,0,0].reduce(a=>a+roll(1,4)+1,0);c.cd=4;log(`${c.n} 매직 미사일 → ${MON[tg.t].n}: 피해 ${tot}`,'good');doHit(tg,tot);continue}
+  if(tg&&bd===1&&!cs){const a=d20(b,MON[tg.t].ac),line=`${c.n} → ${MON[tg.t].n}: d20(${a.raw})${sg(b)} = ${a.v}`;
    if(a.hit){const dm=Math.max(1,roll(C.dmg[0]*(a.c?2:1),C.dmg[1])+am);log(`${line} → ${a.c?'치명타! ':''}피해 ${dm}`,'good');doHit(tg,dm)}else log(line+' → 빗나감','sys');continue}
   const dme=man(c.x,c.y,p.x,p.y),g=tg&&bd<=5&&dme<=6&&visible(tg.x,tg.y)?tg:dme>2?p:null;
   if(g)stepToward(c,g,(x,y)=>!freeSpot(sid,x,y));
@@ -910,11 +924,11 @@ function monHit(m,tg){
  else if(dm)emitEv(tg.k==='rp'?'dmg':'cdmg',{to:tg.peer,id:tg.id,d:dm,l:line.slice(0,90)});
 }
 function monAct(){
- const sid=S.p.s,st=S.w[sid],T=targets(sid);if(!T.length)return;
+ const sid=S.p.s,st=S.w[sid],T=targets(sid).filter(t=>!safe(sid,t.x,t.y));if(!T.length)return;
  for(const m of st.m){if(m.dead)continue;
   let tg=null,bd=99;for(const t of T){const d=man(t.x,t.y,m.x,m.y);if(d<bd){bd=d;tg=t}}
   if(bd===1){monHit(m,tg);if(S.p.hp<=0)return;continue}
-  if(bd<=7&&Math.hypot(tg.x-m.x,tg.y-m.y)<=radOf(sid)+1)stepToward(m,tg,(x,y)=>occupied(sid,x,y)||W[sid].g[y][x]==='D'||T.some(t=>t.x===x&&t.y===y));
+  if(bd<=7&&Math.hypot(tg.x-m.x,tg.y-m.y)<=radOf(sid)+1)stepToward(m,tg,(x,y)=>occupied(sid,x,y)||W[sid].g[y][x]==='D'||safe(sid,x,y)||T.some(t=>t.x===x&&t.y===y));
  }
 }
 function worldTick(){
@@ -955,6 +969,8 @@ function renderGrid(){
     if(w.links[key]){cls='k-l';txt=(t==='<'?'◀ ':'▶ ')+SN(w.links[key])}
     if(w.npcs[key]){cls='k-n';txt=NPC[w.npcs[key]].n;im=w.npcs[key]}
     if(t==='D'){cls=p.key?'k-dr':'k-w';txt=p.key?'보스방':''}
+    if(t==='F'){cls='k-fire';txt='모닥불';im='fire'}
+    else if(w.fires&&(t==='.'||t===',')&&safe(sid,x,y))cls+=' k-safe';
     if(p.key&&inB(w,x,y)){if(x===w.broom.x+1&&y===w.broom.y&&!txt)txt='보스방'}
     if(vis){
      if(ch[key]){cls='k-c';txt='상자';im='chest'}
@@ -995,6 +1011,8 @@ function cellFormula(x,y){
  }
  if(w.links[key])return`=HYPERLINK("#'${SN(w.links[key])}'!A1", "이동")`;
  if(w.npcs[key])return`=NPC("${NPC[w.npcs[key]].n}")   ' 부딪히면 대화`;
+ if(t==='F')return"=CAMPFIRE()   ' 주변 2칸 안전지대 — 서로 공격할 수 없음";
+ if(w.fires&&safe(sid,x,y)&&!st.m.some(m=>!m.dead&&m.x===x&&m.y===y))return"=SAFE(TRUE)   ' 모닥불 곁";
  if(t==='D')return p.key?'=DOOR("보스방", 열쇠 사용)   \' 지나가면 보스방':'=WALL()';
  if(inB(w,x,y)&&p.key&&!visible(x,y))return'=BOSSROOM()   \' 보스방';
  return{'#':'=WALL()','T':'=TREE()','~':'=WATER()','H':'=BUILDING()'}[t]||'';
@@ -1019,6 +1037,7 @@ const DOC=[
  ['던전','10층 구성','B1 창고 · B2 서고 · B3 하수도 · B4 회의실 미궁 · B5 서버실 · B6 기록 보관소 · B7 야근 회랑 · B8 미노의 미궁 · B9 망령의 결재선 · B10 최종 결재실. 층마다 몬스터 등급이 오름(코볼트 → … → 트롤·레이스).','프로토타입'],
  ['던전','복잡도','깊을수록 방이 많고 작아지며(B3 8개 → B10 15개 안팎), 순환 통로·막다른 길·꺾인 통로가 늘고, B7부터 시야가 5.5칸 → 4.5칸으로 좁아짐.','프로토타입'],
  ['던전','층별 보상','등급 가중치 ×(1+0.1×(층-1))^등급, 드롭 확률 몬스터 30→48%, 상자 50→68%. B10 신화 약 1.3%(B1 0.1%). 높은 등급일수록 확률이 낮은 순서는 유지.','프로토타입'],
+ ['던전','모닥불','층마다 1~3개(B1~3: 1, B4~7: 2, B8~10: 3). 모닥불 주변 2칸은 안전지대: 몬스터가 그 안의 플레이어·용병을 공격하지 않고 들어오지도 않음. 안전지대 안에서는 플레이어·용병도 공격(근접·매직 미사일)할 수 없음. 다른 플레이어에게도 똑같이 적용.','프로토타입'],
  ['던전','열쇠 · 보스방','B10의 열쇠지기(엘리트)가 반드시 보스방 열쇠를 떨어뜨림(B10 상자 10%). 열쇠 전에는 보스방이 지도에 보이지 않고 입구는 벽처럼 보임. 열쇠를 얻으면 보스방과 입구가 지도에 표시되고 문이 열림. 보스: 야근의 용.','프로토타입'],
  ['맵','시야','던전은 반경 5칸만 보이고, 지나간 칸은 흐리게 남음. 안 가본 칸은 빈 회색.','프로토타입'],
  ['플레이','조작','활성 셀(초록 테두리)이 내 캐릭터. 방향키·WASD로 이동, 몬스터 쪽으로 이동하면 공격. 셀 클릭 시 수식 입력줄에 정보.','프로토타입'],
@@ -1123,19 +1142,45 @@ async function flush(){
  catch(e){dirty=true;if(!warned){warned=true;toast(e?.code==='not_permitted'?'서버 저장 권한이 없습니다 (공유 권한이 보기 전용)':'서버 저장에 실패했습니다. 잠시 후 다시 시도합니다')}}
  writing=false;renderMeta();
 }
-function loginUI(){
+/* 이 PC에 저장: 이름 + 비밀번호의 PBKDF2 해시(원문 비밀번호는 저장하지 않음). 비밀번호를 바꾸거나 로그아웃하면 무효·삭제 */
+const AUTH='sns-auth';
+const authGet=()=>{try{const a=JSON.parse(localStorage.getItem(AUTH));return a&&typeof a.n==='string'&&typeof a.h==='string'?a:null}catch(e){return null}};
+const authSet=(n,h)=>{try{localStorage.setItem(AUTH,JSON.stringify({n,h,t:Date.now()}))}catch(e){}};
+const authDel=()=>{try{localStorage.removeItem(AUTH)}catch(e){}};
+function enterAcct(key,a,name,isNew){
+ const acct={key,name:String(a.name||name).slice(0,8)};closeDlg();logging=false;
+ if(isNew){log(`새 계정 '${acct.name}'을(를) 만들었습니다`,'gold');return newChar(acct,true)}
+ if(a.save&&unpack(a.save,acct)){placeBots();placeComps();document.documentElement.style.setProperty('--z',S.z);needFollow=true;
+  log(`${acct.name}님, 다시 오신 걸 환영합니다. 이전 진행을 불러왔습니다`,'gold');pushPresence();renderAll();if(!S.guided)guide(0)}
+ else newChar(acct,false);
+}
+async function autoLogin(){
+ const au=authGet();if(!au)return loginUI();
+ dlg('셀 앤 소서리 — 자동 접속',`<p><b>${esc(au.n)}</b> 계정으로 접속하는 중…</p><p class="note">이 PC에 저장된 로그인 정보를 사용합니다.</p><p id="lErr" class="lerr" role="alert"></p>`,[{t:'다른 계정으로 접속',x:1,fn:()=>{logging=false;authDel();loginUI()}}]);
+ logging=true;await connectDb();
+ const fail=t=>{logging=false;if(!$('dlg').hidden&&$('dT').textContent.includes('자동')){loginUI(au.n);$('lErr').textContent=t}};
+ if(!db)return fail('서버 저장소에 연결할 수 없어 자동 접속하지 못했습니다');
+ try{const key=await sha('sns-name:'+au.n.toLowerCase()),snap=await acctRef(key).get();
+  if($('dlg').hidden||!$('dT').textContent.includes('자동'))return;
+  const a=snap.exists?snap.data():null;
+  if(!a||a.hash!==au.h){authDel();return fail(a?'비밀번호가 바뀌어 저장된 로그인 정보를 지웠습니다. 다시 입력해 주세요':'저장된 계정을 찾지 못했습니다')}
+  enterAcct(key,a,au.n,false);toast('저장된 정보로 자동 접속했습니다');
+ }catch(e){fail('자동 접속 중 문제가 생겼습니다. 직접 입력해 주세요')}
+}
+function loginUI(pre){
  dlg('셀 앤 소서리 — 접속',`<p>이름과 비밀번호만 있으면 됩니다. 이메일이나 다른 개인정보는 묻지 않아요.</p>
- <label class="fl">이름 (2~8자)<input id="lName" maxlength="8" autocomplete="username"></label>
+ <label class="fl">이름 (2~8자)<input id="lName" maxlength="8" autocomplete="username" value="${esc(pre||authGet()?.n||'')}"></label>
  <label class="fl">비밀번호 (4자 이상)<input id="lPw" type="password" maxlength="32" autocomplete="current-password"></label>
  <p class="note">처음 쓰는 이름이면 지금 입력한 비밀번호가 <b>초기 비밀번호</b>로 설정되고 새 캐릭터를 만듭니다. 이미 있는 이름이면 이전 진행을 이어서 합니다.</p>
- <p class="note">게임 전용 비밀번호입니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.</p>
+ <label class="chk"><input type="checkbox" id="lKeep" checked> 이 PC에 로그인 정보 저장 (다음부터 자동 접속)</label>
+ <p class="note">게임 전용 비밀번호입니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 여러 사람이 쓰는 PC라면 저장하지 마세요.</p>
  <p class="note" id="lSt">${db?'서버 저장소에 연결됨':dbTried?'서버 저장소에 연결할 수 없습니다. 로그인 없이 체험하면 이 기기에만 저장돼요.':'서버 저장소에 연결하는 중…'}</p><p id="lErr" class="lerr" role="alert"></p>`,
  [{t:'로그인 없이 체험',x:1,fn:guestStart},{t:'접속',p:1,keep:1,fn:doLogin}]);
 }
 let logging=false;
 async function doLogin(){
  if(logging)return;const err=t=>{$('lErr').textContent=t;logging=false};
- const name=($('lName').value||'').trim(),pw=$('lPw').value||'';
+ const name=($('lName').value||'').trim(),pw=$('lPw').value||'',keep=$('lKeep')?.checked;
  if(name.length<2)return err('이름은 2자 이상이어야 합니다');
  if(/[<>&"'\\]/.test(name))return err('이름에 쓸 수 없는 문자가 있습니다');
  if(pw.length<4)return err('비밀번호는 4자 이상이어야 합니다');
@@ -1150,16 +1195,13 @@ async function doLogin(){
   if(snap.exists){
    const a=snap.data();
    if(typeof a.salt!=='string'||await pbk(pw,a.salt)!==a.hash)return err('비밀번호가 맞지 않습니다');
-   const acct={key,name:String(a.name||name).slice(0,8)};
-   closeDlg();logging=false;
-   if(a.save&&unpack(a.save,acct)){placeBots();placeComps();document.documentElement.style.setProperty('--z',S.z);needFollow=true;
-    log(`${acct.name}님, 다시 오신 걸 환영합니다. 이전 진행을 불러왔습니다`,'gold');pushPresence();renderAll();if(!S.guided)guide(0)}
-   else newChar(acct,false);
+   if(keep)authSet(String(a.name||name),a.hash);else authDel();
+   enterAcct(key,a,name,false);
   }else{
    const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer),hash=await pbk(pw,salt);
    await acctRef(key).set({name,salt,hash,save:null,created:Date.now(),updated:Date.now()});
-   closeDlg();logging=false;log(`새 계정 '${name}'을(를) 만들었습니다`,'gold');
-   newChar({key,name},true);
+   if(keep)authSet(name,hash);else authDel();
+   enterAcct(key,{name},name,true);
   }
  }catch(e){err(e?.code==='not_permitted'?'이 페이지에 저장할 권한이 없습니다. 소유자에게 참여 권한을 요청하세요':'접속 중 문제가 생겼습니다. 다시 시도해 주세요')}
 }
@@ -1186,13 +1228,13 @@ async function changePw(){
  if(!db)return err('서버 저장소에 연결되어 있지 않습니다');
  try{err('확인 중…');const snap=await acctRef(S.acct.key).get(),a=snap.exists?snap.data():null;
   if(!a||await pbk(cur,a.salt)!==a.hash)return err('현재 비밀번호가 맞지 않습니다');
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);await acctRef(S.acct.key).update({salt,hash:await pbk(nw,salt),updated:Date.now()});
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);const nh=await pbk(nw,salt);await acctRef(S.acct.key).update({salt,hash:nh,updated:Date.now()});if(authGet())authSet(S.acct.name,nh);
   closeDlg();toast('비밀번호를 바꿨습니다')}catch(e){err('변경하지 못했습니다. 다시 시도해 주세요')}
 }
 async function logout(){
  dirty=true;await flush();
  const keepLog=S.log;S=fresh();S.log=keepLog;initWorld();placeBots();room?.presence({n:null,ev:null,mon:null,cp:null}).catch(()=>{});
- log('로그아웃했습니다','sys');needFollow=true;renderAll();loginUI();
+ authDel();log('로그아웃했습니다. 이 PC에 저장된 로그인 정보도 지웠습니다','sys');needFollow=true;renderAll();loginUI();
 }
 
 
@@ -1250,7 +1292,7 @@ function start(data){
  S=fresh();initWorld();placeBots();
  const d=data&&data.p&&data.on?data:null;
  if(d){S=Object.assign(fresh(),d);S.boss=false;S.sel=null;S.inv=null;S.cp=S.cp||[];normItems(S.p);initWorld();placeBots();placeComps();document.documentElement.style.setProperty('--z',S.z);renderLog();needFollow=true;renderAll();if(S.acct){dirty=true;connectDb()}}
- else{renderAll();log('셀 앤 소서리에 오신 것을 환영합니다','sys');loginUI();connectDb()}
+ else{renderAll();log('셀 앤 소서리에 오신 것을 환영합니다','sys');if(authGet())autoLogin();else{loginUI();connectDb()}}
  window.claude?.hot?.snapshot?.(()=>S);
  setInterval(worldTick,900);setInterval(flush,8000);
  addEventListener('pagehide',()=>{if(S?.acct){dirty=true;flush()}});
