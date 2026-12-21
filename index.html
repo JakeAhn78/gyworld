@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .bar{position:relative;height:16px;background:var(--bg);border:1px solid var(--line)}
 .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f8696b,#ffb0b1)}
 .bar.x i{background:linear-gradient(90deg,#638ec6,#b5cbe8)}
+.bar.nx{height:13px;margin-top:2px}.bar.nx i{left:auto;right:0;background:linear-gradient(90deg,#ffe08a,#f2b632)}.bar.nx em{font-size:11px;line-height:11px}
 .bar em{position:relative;font:12px/14px inherit;font-style:normal;padding-left:4px}
 .stats{display:grid;grid-template-columns:repeat(3,54px);gap:3px}
 .stats div,.kv div{background:var(--bg);border:1px solid var(--line);text-align:center;padding:1px 2px;line-height:1.15}
@@ -223,6 +224,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 @media (prefers-reduced-motion:reduce){.myth{animation:none}}
 .lalt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.lalt button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bar)}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}.chk input{width:18px;height:18px}
+#evB{display:flex;gap:8px;align-items:flex-start;margin:6px 8px;padding:8px 10px;border-radius:6px;border:2px solid #e8501e;background:linear-gradient(90deg,#fff1c2,#ffe0e0);color:#8a2a00;font-size:13px}#evB[hidden]{display:none}#evB b{white-space:nowrap}#evB span{flex:1}#evB button{border:0;background:none;cursor:pointer;color:inherit;min-width:24px;min-height:24px}#evB.ev-kill{border-color:#2e9e4f;background:#e6f6ea;color:#1d5e31}#evB.ev-gone{border-color:#999;background:#f2f2f2;color:#555}
+#log li.evn{background:linear-gradient(90deg,#fff1c2,#ffe0e0);border-left:4px solid #e8501e;font-weight:700;color:#8a2a00;padding:4px 6px;margin:3px 0}
+.evm{animation:evm 1s ease-in-out infinite alternate}@keyframes evm{to{box-shadow:inset 0 0 0 3px #ffd400,0 0 10px 3px rgba(232,80,30,.8)}}
+@media (prefers-reduced-motion:reduce){.evm{animation:none;box-shadow:inset 0 0 0 3px #ffd400}}
 .lerr{color:var(--badt);font-weight:600;min-height:1.4em;margin:0}
 .fl input:disabled{opacity:.7}
 .hire{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:6px}
@@ -264,7 +269,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
   </div>
   <aside class="side">
     <div class="sh">메모 · 채팅 <small id="online"></small></div>
-    <div id="party"></div><ol id="log"></ol>
+    <div id="party"></div><div id="evB" role="status" aria-live="polite" hidden></div><ol id="log"></ol>
     <form id="chatF"><input id="chatI" placeholder="메시지 입력 후 Enter" autocomplete="off" maxlength="60"></form>
   </aside>
 </main>
@@ -312,6 +317,9 @@ const MON={
  wraith:{n:'레이스',hp:67,ac:13,atk:6,dmg:[4,8,3],xp:1800,cr:'5',g:45},
  troll:{n:'트롤',hp:84,ac:15,atk:7,dmg:[3,6,4],xp:1800,cr:'5',g:50},
  keeper:{n:'열쇠지기',hp:110,ac:17,atk:8,dmg:[2,10,5],xp:2900,cr:'7',g:120,el:1,key:1},
+ evbeast:{n:'거대 괴수',hp:90,ac:14,atk:6,dmg:[2,10,3],xp:1500,cr:'6',g:150,ev:1},
+ evgolem:{n:'결재 골렘',hp:130,ac:17,atk:7,dmg:[2,10,4],xp:2500,cr:'8',g:220,ev:1},
+ evwyrm:{n:'방랑 드래곤',hp:170,ac:17,atk:9,dmg:[2,10,5],xp:4000,cr:'10',g:350,ev:1},
  dragon:{n:'야근의 용',hp:200,ac:18,atk:9,dmg:[2,10,6],xp:7200,cr:'11',g:600,boss:1}};
 const XPT=[0,300,900,2700,6500,14000,23000,34000,48000,64000];
 const QUESTS=[
@@ -422,7 +430,7 @@ function enhBody(){
  const rows=L.length?L.map(({it,ref,where})=>{const e=it.e|0,n=e+1,max=e>=EMAX,c=eCost(it);
   return`<div class="pm enr"><div class="sp">${iTag(it)}<br><small>${where} · ${iTxt(it)}${max?' · <b>최대 강화</b>':` · 다음 +${n}: 성공 <b>${ENH[n]}%</b>${e>=5?' · 실패 시 −1단계':' · 실패해도 유지'}`}</small></div>${max?'':`<button data-en="${ref}"${p.gold<c?' disabled':''}>강화 ${c.toLocaleString()}G</button>`}</div>`}).join(''):'<p class="note">강화할 장비가 없습니다.</p>';
  return`<p>"단계가 높을수록 성공은 하늘의 별 따기야. 그래도 해 볼 텐가?" · 보유 골드 <b>${p.gold.toLocaleString()}</b></p>${rows}
- <details class="ent"><summary>단계별 성공 확률 · 빛깔</summary><table class="rt"><tr>${ENH.slice(1).map((v,i)=>`<td><b>+${i+1}</b><br>${v}%</td>`).join('').replace(/(<td><b>\+10)/,'</tr><tr>$1').replace(/<\/td><td><b>\+11/,'</td></tr><tr><td><b>+11')}</tr></table>
+ <details class="ent"><summary>단계별 성공 확률 · 빛깔</summary><table class="rt"><tr>${ENH.slice(1,11).map((v,i)=>`<td><b>+${i+1}</b><br>${v}%</td>`).join('')}</tr><tr>${ENH.slice(11).map((v,i)=>`<td><b>+${i+11}</b><br>${v}%</td>`).join('')}</tr></table>
  <p class="note">+10 <span class="ii ie10"></span> 푸른 빛 · +15 <span class="ii ie15"></span> 붉은 보랏빛 · +20 <span class="ii ie20"></span> 황금 무지갯빛. +10·+15·+20을 넘을 때마다 능력치 보너스가 더 붙습니다.</p></details>`;
 }
 function enhUI(){if(S.p.s!=='town')return toast('강화는 공영월드 광장의 대장장이에게서 할 수 있습니다');dlg('대장장이 · 장비 강화',enhBody(),[{t:'가방',keep:1,fn:invUI},{t:'닫기',p:1}])}
@@ -543,6 +551,7 @@ const SPR={
 const SPRV={zombie:['skel',{w:'#9bbf7a',g:'#6e8f52'}],hobgob:['goblin',{g:'#d9822b',b:'#3d4a6a',r:'#ffee00'}],gnoll:['kobold',{r:'#c8a45c',d:'#7d6236',y:'#ff4040'}],
  ghoul:['skel',{w:'#b6a6c9',g:'#7d6a99'}],bugbear:['orc',{o:'#9a6b3f',m:'#4a3a2a',b:'#3b2a1a'}],wight:['skel',{w:'#cfe3ff',g:'#7a95c2'}],
  minotaur:['ogre',{t:'#7a4a2a',d:'#4f2e17',l:'#3a2a1a',c:'#c9c9c9'}],wraith:['rogue',{h:'#3b2b5e',d:'#120a24',w:'#9ff0ff'}],troll:['orc',{o:'#4f7f6f',m:'#3a5a4f',b:'#2b3b33',r:'#ffcc00'}],
+ evbeast:['ogre',{t:'#6b3fa0',d:'#3e2266',l:'#2a173f',c:'#ffd400',w:'#ff4040'}],evgolem:['ogre',{t:'#8c949c',d:'#5a6168',l:'#3d4248',c:'#2fa8ff',w:'#2fa8ff'}],evwyrm:['kobold',{r:'#1f8f5a',d:'#0f5a36',y:'#ffd400',s:'#ffd400'}],
  keeper:['fighter',{m:'#8a8f99',r:'#f2c230',b:'#5b4a2b',w:'#f2c230'}],dragon:['ogre',{t:'#c0392b',d:'#7b1d14',w:'#ffd400',l:'#4a0f0a',c:'#f2c230'}]};
 for(const[id,[b,o]]of Object.entries(SPRV))SPR[id]={p:{...SPR[b].p,...o},a:SPR[b].a};
 SPR.fire={p:{r:'#e8501e',y:'#ffc52e',w:'#fff3b0',b:'#7a4a24'},a:["............",".....r......","....rr..r...","...ryr.rr...","...ryyrryr..","..ryyyyyyr..","..ryywwyyr..","...ryyyyr...","..bbrrrrbb..",".bbbbbbbbbb.","..bb....bb..","............"]};
@@ -692,7 +701,7 @@ function monAttack(m){
 }
 function hurt(m,dm,by){m.hp-=dm;if(m.hp<=0)kill(m,by)}
 function kill(m,by){
- const T=MON[m.t],now=Date.now();m.dead=true;m.hp=0;m.na=now+1600;m.r=now+(T.boss?120000:T.el?60000:30000);
+ const T=MON[m.t],now=Date.now();m.dead=true;m.hp=0;m.na=now+1600;m.r=now+(T.ev?Infinity:T.boss?120000:T.el?60000:30000);
  if(by!=='p'){if(by.s===S.p.s)log(`${T.n} 처치`,'sys',by.n,by.c);return}
  reward(m);
 }
@@ -702,7 +711,8 @@ function reward(m){
  log(`${T.n} 처치! 경험치 +${share}${mates.length?` (파티 ${mates.length+1}명 분배)`:''}, 골드 +${g}`,'gold');
  if(mates.length)emitEv('xp',{pid:S.pt,s:p.s,x:share,t:m.t});
  if(T.boss)toast(`${T.n} 토벌 성공!`);
- questTick(m.t);storyTick('kill',m.t);{const L=lvOf(p.s);drop(T.boss||T.el?1:dropP(L).m,T.boss?3:T.el?2:1,L)}
+ questTick(m.t);storyTick('kill',m.t);{const L=lvOf(p.s);drop(T.boss||T.el||T.ev?1:dropP(L).m,T.boss||T.ev?3:T.el?2:1,L)}
+ if(T.ev)evNote('kill',p.s,m,p.name);
  if(T.key&&!p.key)gainKey();lvCheck();
 }
 function questTick(t){const p=S.p,q=QUESTS[p.qi];if(p.qa&&q.t===t&&p.qh<q.need){p.qh++;if(p.qh>=q.need)log(`퀘스트 완료: ${q.n} — 길드 게시판에서 보상을 받으세요`,'gold')}}
@@ -720,7 +730,7 @@ function die(){
 const visible=(x,y)=>{const w=W[S.p.s];return!w.dun||(Math.hypot(x-S.p.x,y-S.p.y)<=radOf(S.p.s)&&(S.p.key||!inB(w,x,y)))};
 function respawn(){const now=Date.now();
  for(const s of SHEETS){const st=S.w[s.id];if(!st||!st.m)continue;
-  for(const m of st.m)if(m.dead&&now>=m.r){const[x,y]=m.home&&!occupied(s.id,...m.home)?m.home:randFreeM(s.id);if(s.id===S.p.s&&visible(x,y))continue;Object.assign(m,{x,y,hp:MON[m.t].hp,dead:false})}}}
+  for(const m of st.m)if(m.dead&&now>=m.r&&!MON[m.t].ev){const[x,y]=m.home&&!occupied(s.id,...m.home)?m.home:randFreeM(s.id);if(s.id===S.p.s&&visible(x,y))continue;Object.assign(m,{x,y,hp:MON[m.t].hp,dead:false})}}}
 function reveal(){const p=S.p,st=S.w[p.s];if(!W[p.s].dun)return;
  for(let y=Math.max(0,p.y-6);y<=Math.min(ROWS-1,p.y+6);y++)for(let x=Math.max(0,p.x-6);x<=Math.min(COLS-1,p.x+6);x++)if(Math.hypot(x-p.x,y-p.y)<=radOf(p.s)&&(p.key||!inB(W[p.s],x,y)))st.seen[y*COLS+x]=1;
  if(p.key)markBoss(p.s)}
@@ -863,6 +873,7 @@ function onPeers(ch){
 function handleEv(o,type,d){
  const to=d.to,n=o.pr.n;
  if(type==='chat')log(String(d.t||'').slice(0,60),'chat',n,o.col);
+ else if(type==='evm'&&MON[d.t]?.ev&&DUNS.includes(d.s)&&['spawn','kill','gone'].includes(d.k)){const tx=evText(d.k,d.s,d.t,clamp(d.x|0,0,COLS-1),clamp(d.y|0,0,ROWS-1),String(d.w||n).slice(0,8));log(tx,'evn');evPin(d.k,tx);if(d.k==='spawn')toast(`⚠ ${SN(d.s)}에 ${MON[d.t].n} 출현!`)}
  else if(type==='hit'){const st=S.w[d.s];if(st&&S.p.s===d.s&&amHost(d.s)){const m=st.m[d.i|0];if(m&&!m.dead)hurt(m,clamp(d.d|0,0,60),{n,c:o.col,s:d.s})}}
  else if(type==='chest'){const st=S.w[d.s];if(st&&amHost(d.s)&&st.c[d.i|0])st.c[d.i|0].o=Date.now()+90000}
  else if(type==='xp'&&S.pt&&d.pid===S.pt&&S.p.s===d.s&&MON[d.t]){const x=clamp(d.x|0,0,500);S.p.xp+=x;log(`파티 경험치 +${x} (${n}님이 ${MON[d.t].n} 처치)`,'gold');questTick(d.t);storyTick('kill',d.t);lvCheck();save()}
@@ -983,9 +994,28 @@ function monAct(){
   if(bd<=7&&Math.hypot(tg.x-m.x,tg.y-m.y)<=radOf(sid)+1)stepToward(m,tg,(x,y)=>occupied(sid,x,y)||W[sid].g[y][x]==='D'||safe(sid,x,y)||T.some(t=>t.x===x&&t.y===y));
  }
 }
+/* ---------- 이벤트 몬스터 (B5 이상) ----------
+   그 층의 호스트가 평균 2분에 한 번꼴로 소환(층마다 쿨다운 2분, 한 번에 1마리), 3분 안에 못 잡으면 사라짐.
+   등장·처치·사라짐은 모든 접속자의 채팅창에 이벤트 알림으로 표시 */
+const EVM=[{t:'evbeast',min:5},{t:'evgolem',min:7},{t:'evwyrm',min:9}],evNext={};
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
+function evText(k,sid,t,x,y,who){const T=MON[t];return k==='spawn'?`⚠ [이벤트] ${SN(sid)}에 ${jo(T.n,'이','가')} 나타났습니다! (${colName(x)}${y+1}) · 3분 안에 쓰러뜨리면 좋은 장비를 얻습니다`:k==='kill'?`★ [이벤트] ${who}님이 ${SN(sid)}의 ${jo(T.n,'을','를')} 쓰러뜨렸습니다!`:`[이벤트] ${jo(T.n,'이','가')} ${SN(sid)}에서 사라졌습니다`}
+let evT;function evPin(k,txt){const b=$('evB');b.className='ev-'+k;b.innerHTML=`<b>${k==='spawn'?'이벤트 몬스터 출현':k==='kill'?'이벤트 몬스터 처치':'이벤트 종료'}</b><span>${esc(txt)}</span><button aria-label="알림 닫기">✕</button>`;b.hidden=false;b.querySelector('button').onclick=()=>b.hidden=true;clearTimeout(evT);evT=setTimeout(()=>b.hidden=true,k==='spawn'?180000:20000)}
+function evNote(k,sid,m,who){const tx=evText(k,sid,m.t,m.x,m.y,who);log(tx,'evn');evPin(k,tx);if(k==='spawn')toast(`⚠ ${SN(sid)}에 ${MON[m.t].n} 출현!`);emitEv('evm',{k,s:sid,t:m.t,x:m.x,y:m.y,w:who||''})}
+function evTick(){
+ const p=S.p,sid=p.s,L=lvOf(sid);if(L<5||!amHost(sid))return;
+ const st=S.w[sid],now=Date.now(),live=st.m.find(m=>MON[m.t].ev&&!m.dead);
+ if(live){if(!live.until)live.until=now+180000;if(now>live.until){live.dead=true;live.hp=0;live.r=Infinity;live.na=now;evNext[sid]=now+120000;evNote('gone',sid,live)}return}
+ const dd=st.m.find(m=>MON[m.t].ev&&m.dead);if(dd&&now<(dd.na||0)+120000)return;
+ evNext[sid]??=now+45000;if(now<evNext[sid]||Math.random()>1/110)return;
+ const pool=EVM.filter(e=>L>=e.min),t=pool[rnd(pool.length)].t,[x,y]=randFreeM(sid);
+ let m=st.m.find(m=>MON[m.t].ev);const nm={t,x,y,hp:MON[t].hp,dead:false,r:Infinity,na:0,until:now+180000};
+ if(m)Object.assign(m,nm);else st.m.push(m=nm);
+ evNext[sid]=now+120000;evNote('spawn',sid,m);
+}
 function worldTick(){
  if(!S||!S.on)return;tick++;const p=S.p;
- if(amHost(p.s)){monAct();respawn()}
+ if(amHost(p.s)){monAct();respawn();evTick()}
  if(p.hp>0)compTick();
  if(botsOn())botTick();
  if(p.s==='town'&&tick%2===0){if(p.hp>0&&p.hp<p.max)p.hp++;for(const c of S.cp)if(!c.down&&c.hp<c.max)c.hp++}
@@ -1026,7 +1056,7 @@ function renderGrid(){
     if(p.key&&inB(w,x,y)){if(x===w.broom.x+1&&y===w.broom.y&&!txt)txt='보스방'}
     if(vis){
      if(ch[key]){cls='k-c';txt='상자';im='chest'}
-     const m=mons[key];if(m){const T=MON[m.t];if(m.dead){cls='k-e';txt='#N/A'}else{cls=T.boss?'k-x':'k-m';txt=T.n;im=m.t;ex=`<s class="hb" style="width:${Math.max(6,m.hp/T.hp*100)}%"></s>`}}
+     const m=mons[key];if(m){const T=MON[m.t];if(m.dead){cls='k-e';txt='#N/A'}else{cls=T.boss||T.ev?'k-x':'k-m';if(T.ev)cls+=' evm';txt=T.n;im=m.t;ex=`<s class="hb" style="width:${Math.max(6,m.hp/T.hp*100)}%"></s>`}}
      const b=bots[key];if(b&&!(x===p.x&&y===p.y)){cls+=' bt';if(!im)im=b.ci;sty=` style="--bc:${b.c}"`;ex+=`<i class="flag">${esc(b.n)}</i>`}
     }else cls+=' k-d';
     if(p.key&&inB(w,x,y))cls+=' k-bz';
@@ -1092,6 +1122,7 @@ const DOC=[
  ['던전','복잡도','깊을수록 방이 많고 작아지며(B3 8개 → B10 15개 안팎), 순환 통로·막다른 길·꺾인 통로가 늘고, B7부터 시야가 5.5칸 → 4.5칸으로 좁아짐.','프로토타입'],
  ['던전','층별 보상','등급 가중치 ×(1+0.1×(층-1))^등급, 드롭 확률 몬스터 30→48%, 상자 50→68%. B10 신화 약 1.3%(B1 0.1%). 높은 등급일수록 확률이 낮은 순서는 유지.','프로토타입'],
  ['던전','모닥불','층마다 1~3개(B1~3: 1, B4~7: 2, B8~10: 3). 모닥불 주변 2칸은 안전지대: 몬스터가 그 안의 플레이어·용병을 공격하지 않고 들어오지도 않음. 안전지대 안에서는 플레이어·용병도 공격(근접·매직 미사일)할 수 없음. 다른 플레이어에게도 똑같이 적용.','프로토타입'],
+ ['던전','이벤트 몬스터','B5 이상에서 무작위 등장(평균 약 2분에 1번, 층마다 2분 쿨다운, 한 번에 1마리). B5~ 거대 괴수, B7~ 결재 골렘, B9~ 방랑 드래곤. 3분 안에 못 잡으면 사라짐. 처치 시 장비 확정(등급 3회 굴림 중 최고). 등장·처치·사라짐은 모든 접속자의 채팅창에 강조된 이벤트 알림으로 표시.','프로토타입'],
  ['던전','열쇠 · 보스방','B10의 열쇠지기(엘리트)가 반드시 보스방 열쇠를 떨어뜨림(B10 상자 10%). 열쇠 전에는 보스방이 지도에 보이지 않고 입구는 벽처럼 보임. 열쇠를 얻으면 보스방과 입구가 지도에 표시되고 문이 열림. 보스: 야근의 용.','프로토타입'],
  ['맵','시야','던전은 반경 5칸만 보이고, 지나간 칸은 흐리게 남음. 안 가본 칸은 빈 회색.','프로토타입'],
  ['플레이','조작','활성 셀(초록 테두리)이 내 캐릭터. 방향키·WASD로 이동, 몬스터 쪽으로 이동하면 공격. 셀 클릭 시 수식 입력줄에 정보.','프로토타입'],
@@ -1127,7 +1158,7 @@ function renderRibbon(){
  setH($('rb'),`
  <section class="grp"><div class="gb c1"><b>${esc(p.name)}</b><span>${rankOf(p)} · ${C.n} · Lv ${p.lv}</span>
   <div class="bar"><i style="width:${Math.max(0,p.hp/p.max*100)}%"></i><em>HP ${p.hp} / ${p.max}</em></div>
-  <div class="bar x"><i style="width:${Math.min(100,xpP)}%"></i><em>XP ${p.xp} / ${nx}</em></div></div><h6>캐릭터</h6></section>
+  <div class="bar x"><i style="width:${Math.min(100,xpP)}%"></i><em>XP ${p.xp} / ${nx}</em></div><div class="bar nx" title="다음 레벨까지 남은 경험치"><i style="width:${p.lv>=XPT.length?100:Math.max(0,100-Math.min(100,xpP))}%"></i><em>${p.lv>=XPT.length?'최고 레벨 달성':`다음 레벨까지 ${Math.max(0,nx-p.xp).toLocaleString()} 남음 · ${Math.floor(Math.min(100,xpP))}%`}</em></div></div><h6>캐릭터</h6></section>
  <section class="grp"><div class="gb qst"><button class="sq" data-act="story">${(()=>{const c=STORY[p.ch];return c?`<b>제${p.ch+1}장 · ${c.n}</b><span>${p.chp>=c.need&&c.t!=='talk'?'✔ 인사팀장에게 보고':c.goal+(c.need>1?` · ${Math.min(p.chp,c.need)}/${c.need}`:'')}</span>`:'<b>메인 업무 완료</b><span>유진배 보유 · 공영월드의 전설</span>'})()}</button></div><h6>메인 업무 · J</h6></section>
  <section class="grp"><div class="gb stats">${p.st.map((v,i)=>`<div><small>${STN[i]}</small><b>${v}</b><span>${sg(md(v))}</span></div>`).join('')}</div><h6>능력치</h6></section>
  <section class="grp"><div class="gb kv"><div><small>방어도</small><b>${pAC(p)}</b></div><div><small>명중</small><b>${sg(am+eqSum(p).atk+prof(p.lv))}</b></div><div><small>피해</small><b>${C.dmg[0]}d${C.dmg[1]}${sg(am+eqSum(p).dmg)}</b></div></div><h6>전투 · ${C.wpn}</h6></section>
