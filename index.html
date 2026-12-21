@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>셀 앤 소서리</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:search" content="스프레드시트 화면으로 위장한 웹 RPG 프로토타입. 몬스터와 NPC가 셀 안에 도트 그림으로 그려지고, 처음 접속하면 게임 가이드가 열립니다. 같은 페이지를 연 사람들과 실시간으로 함께 플레이하고, 플레이어와 NPC 용병으로 최대 4인 파티를 꾸립니다. 던전은 B1~B10의 10층이며 마지막 층의 열쇠로 보스방을 엽니다. 공영월드에 신입으로 입사해 메인 업무 7장을 해결하고 궁극의 아이템 유진배를 찾는 이야기가 있습니다. 이름과 비밀번호만으로 접속해 이전 진행을 이어 할 수 있습니다. 셀 하나가 타일 하나인 맵에서 방향키로 활성 셀(내 캐릭터)을 움직여 d20 판정으로 몬스터와 싸우고, 시트 탭으로 마을과 던전을 오갑니다. 리본에 능력치와 기술, 메모 창에 채팅과 전투 기록이 나오고 Esc를 누르면 예산표로 바뀌는 보스 키가 있습니다. 로그라이크, 테이블탑 RPG, MMORPG 컨셉 데모.">
 <style>
 :root{color-scheme:light dark;
@@ -205,6 +206,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 @keyframes myth{50%{box-shadow:0 0 0 2px #ffe866,0 0 18px 8px rgba(255,215,0,.95),inset 0 0 14px rgba(255,235,90,.9)}}
 @keyframes mythme{50%{box-shadow:inset 0 0 0 2px var(--sel),0 0 0 2px #ffe866,0 0 18px 8px rgba(255,215,0,.95),inset 0 0 16px rgba(255,235,90,.9)}}
 @media (prefers-reduced-motion:reduce){.myth{animation:none}}
+.lalt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.lalt button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bar)}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}.chk input{width:18px;height:18px}
 .lerr{color:var(--badt);font-weight:600;min-height:1.4em;margin:0}
 .fl input:disabled{opacity:.7}
@@ -1050,6 +1052,7 @@ const DOC=[
  ['MMO','소셜','길드(=공유 통합 문서), 거래소(=데이터 탭 표/필터), 셀 메모로 남기는 쪽지.','다음 단계'],
  ['기술','클라이언트','TypeScript + DOM 그리드(셀 질감 유지). 큰 맵은 보이는 영역만 그리는 가상 스크롤.','다음 단계'],
  ['기술','서버','지금은 플랫폼의 실시간 room 기능으로 동기화(호스트 = 접속자 중 1명). 정식 서비스는 Node.js + Colyseus 서버 권위 판정으로 옮겨 치트를 막음.','다음 단계'],
+ ['계정','접속 정보 파일','로그인 시 이름과 접속 토큰(비밀번호 해시, 원문 아님)을 셀앤소서리_접속정보.txt로 저장. 데스크톱 앱: 바탕화면에 바로 저장하고 다시 열면 자동으로 읽어 접속, 로그아웃 시 휴지통으로. 브라우저: 저장 창으로 받고, 재접속 때 "접속 정보 파일로 접속"에서 그 파일을 골라 접속.','프로토타입'],
  ['계정','이름 + 비밀번호 로그인','개인정보 없이 이름과 비밀번호만으로 접속. 처음 쓰는 이름이면 입력한 비밀번호가 초기 비밀번호가 되고, 다음부터 이전 진행을 이어 함. 비밀번호는 저장하지 않고 PBKDF2 해시만 보관, 진행은 8초마다 서버 저장. 리본에서 비밀번호 변경·로그아웃.','프로토타입'],
  ['기술','저장','PostgreSQL(계정·캐릭터·인벤토리) + Redis(존 상태·세션·리젠 타이머).','다음 단계'],
  ['기술','맵 제작 도구','진짜 .xlsx를 맵 에디터로 사용: SheetJS로 셀 채우기 색·값을 읽어 맵 JSON으로 변환. 기획자가 스프레드시트로 레벨 디자인.','다음 단계'],
@@ -1154,17 +1157,59 @@ function enterAcct(key,a,name,isNew){
   log(`${acct.name}님, 다시 오신 걸 환영합니다. 이전 진행을 불러왔습니다`,'gold');pushPresence();renderAll();if(!S.guided)guide(0)}
  else newChar(acct,false);
 }
-async function autoLogin(){
- const au=authGet();if(!au)return loginUI();
- dlg('셀 앤 소서리 — 자동 접속',`<p><b>${esc(au.n)}</b> 계정으로 접속하는 중…</p><p class="note">이 PC에 저장된 로그인 정보를 사용합니다.</p><p id="lErr" class="lerr" role="alert"></p>`,[{t:'다른 계정으로 접속',x:1,fn:()=>{logging=false;authDel();loginUI()}}]);
+/* ---------- 접속 정보 파일 (바탕화면) ----------
+   데스크톱 앱으로 설치해 열면: 바탕화면에 txt를 직접 쓰고, 다시 열 때 자동으로 읽어 접속.
+   브라우저에서는 페이지가 바탕화면에 직접 쓸 수 없어, 저장 창으로 받고 재접속 때 그 파일을 골라 접속.
+   파일에는 이름과 접속 토큰(비밀번호의 PBKDF2 해시)만 적고, 비밀번호 원문은 적지 않음. */
+const CRED_FILE='셀앤소서리_접속정보.txt';
+let desk=null,dl=null,deskPath=null;
+const capP=n=>window.claude?.use?Promise.race([window.claude.use(n).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):Promise.resolve(null);
+const capsP=Promise.all([capP('desktop').then(d=>desk=d),capP('downloads').then(d=>dl=d)]);
+const hasFs=()=>!!desk?.fs;
+function credText(n,h){const d=new Date();return`[셀 앤 소서리 접속 정보]\r\n이름=${n}\r\n토큰=${h}\r\n저장일=${d.toLocaleString('ko-KR')}\r\n\r\n※ 비밀번호 원문은 저장하지 않습니다. 이 파일이 있으면 누구나 이 계정으로 접속할 수 있으니 다른 사람과 공유하지 마세요.\r\n※ 비밀번호를 바꾸면 이 파일은 더 이상 쓸 수 없습니다.\r\n`}
+function parseCred(t){const n=/이름\s*=\s*(.+)/.exec(t)?.[1]?.trim(),h=/토큰\s*=\s*([0-9a-fA-F]{64})/.exec(t)?.[1];return n&&h?{n:n.slice(0,8),h:h.toLowerCase()}:null}
+async function deskFile(){
+ if(deskPath)return deskPath;
+ const win=(await desk.os.platform().catch(()=>''))==='win32';let dir=null;
+ if(win){const r=await desk.childProcess.exec('powershell -NoProfile -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8;[Environment]::GetFolderPath(\'Desktop\')"',{timeout:8000}).catch(()=>null);const o=r?.stdout?.trim();if(o&&await desk.fs.exists(o).catch(()=>false))dir=o}
+ if(!dir)for(const c of['~/Desktop','~/OneDrive/Desktop','~/OneDrive/바탕 화면'])if(await desk.fs.exists(c).catch(()=>false)){dir=c;break}
+ dir=dir||'~/Desktop';return deskPath=dir+(win&&!dir.startsWith('~')?'\\':'/')+CRED_FILE;
+}
+async function saveCred(n,h){
+ if(hasFs()){try{const f=await deskFile();await desk.fs.writeFile(f,credText(n,h),'utf8');log(`바탕화면에 접속 정보 파일을 저장했습니다 (${CRED_FILE})`,'sys');return true}
+  catch(e){log(String(e?.message||'').startsWith('EPERM')?'파일 접근 권한이 없어 바탕화면에 저장하지 못했습니다':'바탕화면에 접속 정보 파일을 저장하지 못했습니다','bad');return false}}
+ if(dl){try{await dl.save({filename:CRED_FILE,data:credText(n,h)});log(`접속 정보 파일(${CRED_FILE})을 저장했습니다. 다음에 "접속 정보 파일로 접속"에서 이 파일을 고르세요`,'sys');return true}
+  catch(e){if(e?.code!=='declined')log('접속 정보 파일을 저장하지 못했습니다','bad');return false}}
+ return false;
+}
+async function readDeskCred(){if(!hasFs())return null;try{return parseCred(await desk.fs.readFile(await deskFile(),'utf8'))}catch(e){return null}}
+async function trashDeskCred(){if(!hasFs())return;try{const f=await deskFile();if(await desk.fs.exists(f)){await desk.shell.trashItem(f);log('바탕화면의 접속 정보 파일을 휴지통으로 옮겼습니다','sys')}}catch(e){}}
+async function deskLogin(){
+ try{const st=await desk.permissions.state('full-access');if(st==='prompt')await desk.permissions.request(['full-access'])}catch(e){}
+ const c=await readDeskCred();if(!c){if($('lErr'))$('lErr').textContent=`바탕화면에서 ${CRED_FILE} 파일을 찾지 못했습니다`;return}
+ autoLogin(c,'바탕화면의 접속 정보 파일');
+}
+function fileLogin(f){if(!f)return;f.text().then(t=>{const c=parseCred(t);if(!c){$('lErr').textContent='셀 앤 소서리 접속 정보 파일이 아닙니다';return}autoLogin(c,'접속 정보 파일')}).catch(()=>{$('lErr').textContent='파일을 읽지 못했습니다'})}
+function drawAppIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#217346';g.fillRect(0,0,256,256);g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=4;for(let i=1;i<4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke()}g.fillStyle='#fff';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('S',128,136);g.fillStyle='#ffd400';g.beginPath();g.arc(200,58,22,0,7);g.fill();return c.toDataURL('image/png')}
+async function startLogin(){
+ await capsP;
+ if(desk?.app)desk.app.dock.setIcon(drawAppIcon()).catch(()=>{});
+ if(hasFs()){const st=await desk.permissions.state('full-access').catch(()=>'unavailable');
+  if(st==='granted'){const c=await readDeskCred();if(c)return autoLogin(c,'바탕화면의 접속 정보 파일')}}
+ if(authGet())return autoLogin();
+ loginUI();connectDb();
+}
+async function autoLogin(cred,src){
+ const au=cred||authGet();if(!au)return loginUI();src=src||'이 PC에 저장된 로그인 정보';
+ dlg('셀 앤 소서리 — 자동 접속',`<p><b>${esc(au.n)}</b> 계정으로 접속하는 중…</p><p class="note">${esc(src)}를 사용합니다.</p><p id="lErr" class="lerr" role="alert"></p>`,[{t:'다른 계정으로 접속',x:1,fn:()=>{logging=false;if(!cred)authDel();loginUI()}}]);
  logging=true;await connectDb();
  const fail=t=>{logging=false;if(!$('dlg').hidden&&$('dT').textContent.includes('자동')){loginUI(au.n);$('lErr').textContent=t}};
  if(!db)return fail('서버 저장소에 연결할 수 없어 자동 접속하지 못했습니다');
  try{const key=await sha('sns-name:'+au.n.toLowerCase()),snap=await acctRef(key).get();
   if($('dlg').hidden||!$('dT').textContent.includes('자동'))return;
   const a=snap.exists?snap.data():null;
-  if(!a||a.hash!==au.h){authDel();return fail(a?'비밀번호가 바뀌어 저장된 로그인 정보를 지웠습니다. 다시 입력해 주세요':'저장된 계정을 찾지 못했습니다')}
-  enterAcct(key,a,au.n,false);toast('저장된 정보로 자동 접속했습니다');
+  if(!a||a.hash!==au.h){if(!cred)authDel();return fail(a?(cred?'비밀번호가 바뀌어 이 접속 정보 파일은 쓸 수 없습니다. 다시 입력해 주세요':'비밀번호가 바뀌어 저장된 로그인 정보를 지웠습니다. 다시 입력해 주세요'):'저장된 계정을 찾지 못했습니다')}
+  authSet(String(a.name||au.n),a.hash);enterAcct(key,a,au.n,false);toast(cred?'접속 정보 파일로 접속했습니다':'저장된 정보로 자동 접속했습니다');
  }catch(e){fail('자동 접속 중 문제가 생겼습니다. 직접 입력해 주세요')}
 }
 function loginUI(pre){
@@ -1172,10 +1217,15 @@ function loginUI(pre){
  <label class="fl">이름 (2~8자)<input id="lName" maxlength="8" autocomplete="username" value="${esc(pre||authGet()?.n||'')}"></label>
  <label class="fl">비밀번호 (4자 이상)<input id="lPw" type="password" maxlength="32" autocomplete="current-password"></label>
  <p class="note">처음 쓰는 이름이면 지금 입력한 비밀번호가 <b>초기 비밀번호</b>로 설정되고 새 캐릭터를 만듭니다. 이미 있는 이름이면 이전 진행을 이어서 합니다.</p>
- <label class="chk"><input type="checkbox" id="lKeep" checked> 이 PC에 로그인 정보 저장 (다음부터 자동 접속)</label>
+ <label class="chk"><input type="checkbox" id="lKeep" checked> ${hasFs()?'바탕화면에 접속 정보 파일 저장 (다음부터 자동 접속)':'접속 정보 txt 파일로 저장 (다음에 이 파일로 접속)'}</label>
+ <div class="lalt"><button type="button" id="lFile">접속 정보 파일로 접속</button>${hasFs()?'<button type="button" id="lDesk">바탕화면 접속 정보로 접속</button>':''}<button type="button" id="lInst" hidden>데스크톱 앱으로 설치</button><input type="file" id="lFileI" accept=".txt,text/plain" hidden></div>
+ <p class="note" id="lAltN">${hasFs()?'데스크톱 앱에서는 바탕화면의 접속 정보 파일로 자동 접속합니다.':'브라우저에서는 페이지가 바탕화면에 직접 쓸 수 없어 저장 창이 열립니다. 저장 위치를 바탕화면으로 고르세요. 데스크톱 앱으로 설치하면 바탕화면 저장과 자동 접속이 저절로 됩니다.'}</p>
  <p class="note">게임 전용 비밀번호입니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 여러 사람이 쓰는 PC라면 저장하지 마세요.</p>
  <p class="note" id="lSt">${db?'서버 저장소에 연결됨':dbTried?'서버 저장소에 연결할 수 없습니다. 로그인 없이 체험하면 이 기기에만 저장돼요.':'서버 저장소에 연결하는 중…'}</p><p id="lErr" class="lerr" role="alert"></p>`,
  [{t:'로그인 없이 체험',x:1,fn:guestStart},{t:'접속',p:1,keep:1,fn:doLogin}]);
+ $('lFile').onclick=()=>$('lFileI').click();$('lFileI').onchange=e=>fileLogin(e.target.files[0]);
+ if($('lDesk'))$('lDesk').onclick=deskLogin;
+ if(!hasFs()&&desk?.install)desk.install.state().then(st=>{const b=$('lInst');if(!b||st==='unavailable')return;b.hidden=false;b.textContent=st==='installed'&&desk.install.open?'데스크톱 앱 열기':'데스크톱 앱으로 설치';b.onclick=()=>desk.install[st==='installed'&&desk.install.open?'open':'request']().catch(()=>{})}).catch(()=>{});
 }
 let logging=false;
 async function doLogin(){
@@ -1195,12 +1245,12 @@ async function doLogin(){
   if(snap.exists){
    const a=snap.data();
    if(typeof a.salt!=='string'||await pbk(pw,a.salt)!==a.hash)return err('비밀번호가 맞지 않습니다');
-   if(keep)authSet(String(a.name||name),a.hash);else authDel();
+   if(keep){authSet(String(a.name||name),a.hash);saveCred(String(a.name||name),a.hash)}else authDel();
    enterAcct(key,a,name,false);
   }else{
    const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer),hash=await pbk(pw,salt);
    await acctRef(key).set({name,salt,hash,save:null,created:Date.now(),updated:Date.now()});
-   if(keep)authSet(name,hash);else authDel();
+   if(keep){authSet(name,hash);saveCred(name,hash)}else authDel();
    enterAcct(key,{name},name,true);
   }
  }catch(e){err(e?.code==='not_permitted'?'이 페이지에 저장할 권한이 없습니다. 소유자에게 참여 권한을 요청하세요':'접속 중 문제가 생겼습니다. 다시 시도해 주세요')}
@@ -1228,13 +1278,13 @@ async function changePw(){
  if(!db)return err('서버 저장소에 연결되어 있지 않습니다');
  try{err('확인 중…');const snap=await acctRef(S.acct.key).get(),a=snap.exists?snap.data():null;
   if(!a||await pbk(cur,a.salt)!==a.hash)return err('현재 비밀번호가 맞지 않습니다');
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);const nh=await pbk(nw,salt);await acctRef(S.acct.key).update({salt,hash:nh,updated:Date.now()});if(authGet())authSet(S.acct.name,nh);
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);const nh=await pbk(nw,salt);await acctRef(S.acct.key).update({salt,hash:nh,updated:Date.now()});if(authGet())authSet(S.acct.name,nh);if(hasFs()&&await readDeskCred())saveCred(S.acct.name,nh);else if(authGet())saveCred(S.acct.name,nh);
   closeDlg();toast('비밀번호를 바꿨습니다')}catch(e){err('변경하지 못했습니다. 다시 시도해 주세요')}
 }
 async function logout(){
  dirty=true;await flush();
  const keepLog=S.log;S=fresh();S.log=keepLog;initWorld();placeBots();room?.presence({n:null,ev:null,mon:null,cp:null}).catch(()=>{});
- authDel();log('로그아웃했습니다. 이 PC에 저장된 로그인 정보도 지웠습니다','sys');needFollow=true;renderAll();loginUI();
+ authDel();trashDeskCred();log('로그아웃했습니다. 이 PC에 저장된 로그인 정보도 지웠습니다','sys');needFollow=true;renderAll();loginUI();
 }
 
 
@@ -1292,7 +1342,7 @@ function start(data){
  S=fresh();initWorld();placeBots();
  const d=data&&data.p&&data.on?data:null;
  if(d){S=Object.assign(fresh(),d);S.boss=false;S.sel=null;S.inv=null;S.cp=S.cp||[];normItems(S.p);initWorld();placeBots();placeComps();document.documentElement.style.setProperty('--z',S.z);renderLog();needFollow=true;renderAll();if(S.acct){dirty=true;connectDb()}}
- else{renderAll();log('셀 앤 소서리에 오신 것을 환영합니다','sys');if(authGet())autoLogin();else{loginUI();connectDb()}}
+ else{renderAll();log('셀 앤 소서리에 오신 것을 환영합니다','sys');startLogin()}
  window.claude?.hot?.snapshot?.(()=>S);
  setInterval(worldTick,900);setInterval(flush,8000);
  addEventListener('pagehide',()=>{if(S?.acct){dirty=true;flush()}});
