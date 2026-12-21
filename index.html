@@ -199,6 +199,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 #dB button[data-it]{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bar);margin-left:4px}#dB button[data-it].pri{background:var(--acc,#217346);color:#fff;border-color:transparent}#dB button[data-it]:disabled{opacity:.4}
 .rt{border-collapse:collapse;margin:6px 0}.rt td{border:1px solid var(--line);padding:3px 8px;font-size:14px}
 .elv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.elv button{min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bar);text-align:left;padding:0 10px}
+.ii{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;background:var(--bar);border:1px solid var(--line);vertical-align:middle;margin-right:6px;flex:none}
+.ii img,.pm .ii img{width:24px!important;height:24px!important;background:none!important;image-rendering:pixelated}
+.ii.em{opacity:.45}
+.ii .ie{position:absolute;right:-5px;bottom:-7px;font-size:10px;line-height:14px;background:#333;color:#fff;border-radius:7px;padding:0 3px}
+.ie10{border-color:#2fa8ff;background:#e3f4ff;box-shadow:0 0 0 1px #2fa8ff,0 0 8px 3px rgba(47,168,255,.75)}
+.ie15{border-color:#e0307a;background:#fbe6ff;box-shadow:0 0 0 1px #ff3b6b,0 0 10px 4px rgba(190,40,255,.8);animation:ie15 1.3s ease-in-out infinite alternate}
+.ie20{border-color:#ffd400;background:#fff7c8;animation:ie20 2.4s linear infinite}
+.ie10 .ie{background:#1677d2}.ie15 .ie{background:#b0207a}.ie20 .ie{background:linear-gradient(90deg,#e8501e,#c99700,#2e9e4f,#2f6fd6,#8e44ad)}
+@keyframes ie15{to{box-shadow:0 0 0 1px #ff3b6b,0 0 14px 6px rgba(255,40,120,.9)}}
+@keyframes ie20{0%{box-shadow:0 0 0 2px #ffd400,0 0 12px 5px rgba(255,200,0,.95)}25%{box-shadow:0 0 0 2px #ff4d4d,0 0 14px 6px rgba(255,60,60,.9)}50%{box-shadow:0 0 0 2px #b04dff,0 0 14px 6px rgba(170,60,255,.9)}75%{box-shadow:0 0 0 2px #2fa8ff,0 0 14px 6px rgba(47,168,255,.9)}100%{box-shadow:0 0 0 2px #ffd400,0 0 12px 5px rgba(255,200,0,.95)}}
+@media (prefers-reduced-motion:reduce){.ie15,.ie20{animation:none}}
+.en{font-weight:800;color:#555}.en.ie10,.en.ie15,.en.ie20{background:none;border:0;box-shadow:none;animation:none}.en.ie10{color:#1677d2}.en.ie15{color:#c0207a}.en.ie20{background:linear-gradient(90deg,#e8501e,#c99700,#2e9e4f,#2f6fd6,#8e44ad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eqi{display:flex;gap:6px;align-items:center;padding:0 6px}.eqi .ii{margin:0}
+.ent{margin-top:8px}.ent .rt td{text-align:center;font-size:12px;padding:2px 5px}
+#dB button[data-en]{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--acc,#217346);color:#fff;white-space:nowrap}#dB button[data-en]:disabled{opacity:.45}
 .rarl{line-height:1.7}
 #log li.r0{color:#7a7a7a}#log li.r1{color:#2e9e4f}#log li.r2{color:#2f6fd6;font-weight:600}#log li.r3{color:#8e44ad;font-weight:700}#log li.r4{color:#e67e22;font-weight:700}#log li.r5{color:#b08500;font-weight:800;background:#fff6c8}
 .myth{z-index:4;box-shadow:0 0 0 2px #ffd400,0 0 12px 5px rgba(255,204,0,.8),inset 0 0 10px rgba(255,220,60,.75)!important;animation:myth 1.6s ease-in-out infinite}
@@ -308,7 +323,7 @@ const QUESTS=[
  {t:'ghoul',need:4,xp:900,gold:150,n:'구울 4마리 처치'},
  {t:'wight',need:3,xp:2400,gold:300,n:'와이트 3체 처치'},
  {t:'troll',need:2,xp:4000,gold:500,n:'트롤 2마리 처치'}];
-const NPC={hr:{n:'인사팀장'},elev:{n:'엘리베이터'},shop:{n:'상인'},inn:{n:'여관주인'},board:{n:'게시판'}};
+const NPC={hr:{n:'인사팀장'},smith:{n:'대장장이'},elev:{n:'엘리베이터'},shop:{n:'상인'},inn:{n:'여관주인'},board:{n:'게시판'}};
 const DUN=[
  ['창고',['kobold','kobold','goblin'],9],
  ['서고',['goblin','skel','orc'],10,'ogre'],
@@ -348,13 +363,22 @@ const INAME={
  j:[['사원증 목걸이','종이 명찰'],['은빛 명찰','행운의 클립'],['청옥 넥타이핀','마나 USB'],['영웅의 커프스','번개 배지'],['전설의 인장 반지','시간의 손목시계'],['신화의 황금 배지','별빛 왕관']]};
 const ISTAT={w:r=>({atk:[0,1,1,2,3,4][r],dmg:[1,1,2,3,4,6][r],ac:0}),a:r=>({atk:0,dmg:0,ac:[1,1,2,2,3,4][r]}),j:r=>({atk:[0,1,1,1,2,2][r],dmg:[0,0,1,1,2,2][r],ac:[0,0,0,1,1,2][r]})};
 const iName=it=>it.u?'유진배':INAME[it.s][it.r][it.k%2];
-const iStat=it=>it.u?{atk:3,dmg:3,ac:2}:ISTAT[it.s](it.r);
+/* 강화: +1~+20. ENH[n] = +n으로 올라갈 성공 확률(%). 실패 시 +6부터는 1단계 하락(파괴 없음) */
+const ENH=[0,95,90,85,80,70,60,50,40,32,25,18,13,9,6,4,2.5,1.5,1,0.6,0.3],EMAX=20;
+const eTier=e=>e>=20?3:e>=15?2:e>=10?1:0;
+const eStat=it=>{const e=it.e|0,t=eTier(e);return it.s==='w'?{atk:Math.floor(e/3)+t,dmg:Math.ceil(e*.6)+t,ac:0}:it.s==='a'?{atk:0,dmg:0,ac:Math.floor(e/2)+t}:{atk:Math.floor(e/4)+t,dmg:Math.floor(e/4)+t,ac:Math.floor(e/5)+t}};
+const iBase=it=>it.u?{atk:3,dmg:3,ac:2}:ISTAT[it.s](it.r);
+const iStat=it=>{const b=iBase(it),x=eStat(it);return{atk:b.atk+x.atk,dmg:b.dmg+x.dmg,ac:b.ac+x.ac}};
+const eCost=it=>Math.round((15+RAR[it.r].v)*(1+(it.e|0))**1.6);
+const iVal=it=>RAR[it.r].v*(1+(it.e|0));
+const eCls=e=>e>=20?' ie20':e>=15?' ie15':e>=10?' ie10':'';
+const iIcon=it=>it?`<span class="ii${eCls(it.e|0)}" title="${it.e?'+'+it.e+' ':''}${RAR[it.r].n}">${img('i'+it.s+(it.u?'u':it.r))}${it.e?`<b class="ie">+${it.e}</b>`:''}</span>`:'<span class="ii em"></span>';
 const iTxt=it=>{const t=iStat(it);return[t.atk&&'명중 +'+t.atk,t.dmg&&'피해 +'+t.dmg,t.ac&&'방어도 +'+t.ac].filter(Boolean).join(' · ')};
-const iTag=it=>`<b style="color:${RAR[it.r].c}">[${RAR[it.r].n}] ${iName(it)}</b>`;
+const iTag=it=>`${iIcon(it)}<b style="color:${RAR[it.r].c}">${it.e?`<span class="en${eCls(it.e)}">+${it.e}</span> `:''}[${RAR[it.r].n}] ${iName(it)}</b>`;
 function eqSum(p){const E={atk:0,dmg:0,ac:0};for(const k in SLOTS){const it=p.eq?.[k];if(it){const t=iStat(it);E.atk+=t.atk;E.dmg+=t.dmg;E.ac+=t.ac}}return E}
 const hasMyth=p=>Object.values(p.eq||{}).some(it=>it&&it.r===5);
 function normItems(p){
- const mk=it=>it&&SLOTS[it.s]&&Number.isInteger(it.r)&&it.r>=0&&it.r<6?{s:it.s,r:it.r,k:clamp(it.k|0,0,1),u:it.u&&it.s==='j'&&it.r===5&&p.yjb?1:0}:null;
+ const mk=it=>it&&SLOTS[it.s]&&Number.isInteger(it.r)&&it.r>=0&&it.r<6?{s:it.s,r:it.r,k:clamp(it.k|0,0,1),e:clamp(it.e|0,0,EMAX),u:it.u&&it.s==='j'&&it.r===5&&p.yjb?1:0}:null;
  if(p.yjb&&(p.ch|0)<STORY.length){p.ch=STORY.length;p.chp=0}
  p.bag=(Array.isArray(p.bag)?p.bag:[]).map(mk).filter(Boolean).slice(0,BAGMAX+1);
  const e=p.eq&&typeof p.eq==='object'?p.eq:{};p.eq={w:mk(e.w),a:mk(e.a),j:mk(e.j)};
@@ -386,16 +410,35 @@ function elevUI(){
 function invBody(){
  const p=S.p,E=eqSum(p);
  const eq=Object.entries(SLOTS).map(([k,n])=>{const it=p.eq[k];return`<div class="pm"><div class="sp"><small>${n}</small><br>${it?iTag(it)+` <small>${iTxt(it)}</small>`:'<small>비어 있음</small>'}</div>${it?`<button data-it="uq:${k}">해제</button>`:''}</div>`}).join('');
- const bag=p.bag.length?p.bag.map((it,i)=>`<div class="pm"><div class="sp">${iTag(it)} <small>${SLOTS[it.s]} · ${iTxt(it)}</small></div><button data-it="sell:${i}"${it.u?' disabled':''}>판매 ${RAR[it.r].v}G</button><button data-it="eq:${i}" class="pri">장착</button></div>`).join(''):'<p class="note">가방이 비어 있습니다. 몬스터와 상자에서 장비가 나옵니다.</p>';
+ const bag=p.bag.length?p.bag.map((it,i)=>`<div class="pm"><div class="sp">${iTag(it)} <small>${SLOTS[it.s]} · ${iTxt(it)}</small></div><button data-it="sell:${i}"${it.u?' disabled':''}>판매 ${iVal(it)}G</button><button data-it="eq:${i}" class="pri">장착</button></div>`).join(''):'<p class="note">가방이 비어 있습니다. 몬스터와 상자에서 장비가 나옵니다.</p>';
  return`<h4>장착 중 · 명중 +${E.atk} · 피해 +${E.dmg} · 방어도 +${E.ac}${hasMyth(p)?' · <b style="color:#c99700">신화의 빛</b>':''}</h4>${eq}<h4>가방 ${p.bag.length}/${BAGMAX}</h4>${bag}
  ${(()=>{const L=Math.max(1,lvOf(p.s)),W=rarW(L),d=dropP(L);return`<p class="note rarl">${L>1||p.s!=='town'?esc(SN(p.s)):'B1'} 기준 등급 확률 ${RAR.map((r,i)=>`<b style="color:${r.c}">${r.n} ${pct(W[i])}%</b>`).join(' · ')}<br>드롭 확률 몬스터 ${Math.round(d.m*100)}% · 상자 ${Math.round(d.c*100)}% · 열쇠지기·보스 100%. 깊은 층일수록 좋은 등급이 잘 나옵니다.</p>`})()}`;
 }
-function invUI(){dlg('장비 · 가방',invBody(),[...(S.p.bag.some(it=>it.r<=1&&!it.u)?[{t:'일반·고급 모두 판매',keep:1,fn:()=>{const p=S.p,s=p.bag.filter(it=>it.r<=1);const g=s.reduce((a,it)=>a+RAR[it.r].v,0);p.bag=p.bag.filter(it=>it.r>1);p.gold+=g;log(`장비 ${s.length}개를 ${g}골드에 팔았습니다`,'sys');save();renderAll();invUI()}}]:[]),{t:'닫기',p:1}])}
+function invUI(){dlg('장비 · 가방',invBody(),[...(S.p.bag.some(it=>it.r<=1&&!it.u&&!it.e)?[{t:'일반·고급 모두 판매 (강화품 제외)',keep:1,fn:()=>{const p=S.p,s=p.bag.filter(it=>it.r<=1&&!it.e);const g=s.reduce((a,it)=>a+iVal(it),0);p.bag=p.bag.filter(it=>it.r>1||it.e);p.gold+=g;log(`장비 ${s.length}개를 ${g}골드에 팔았습니다`,'sys');save();renderAll();invUI()}}]:[]),{t:'강화',keep:1,fn:()=>enhUI()},{t:'닫기',p:1}])}
+function enhList(){const p=S.p;return[...Object.keys(SLOTS).filter(k=>p.eq[k]).map(k=>({it:p.eq[k],ref:'eq:'+k,where:'장착'})),...p.bag.map((it,i)=>({it,ref:'bag:'+i,where:'가방'}))]}
+const enhRef=r=>{const[a,b]=r.split(':');return a==='eq'?S.p.eq[b]:S.p.bag[+b]};
+function enhBody(){
+ const p=S.p,L=enhList();
+ const rows=L.length?L.map(({it,ref,where})=>{const e=it.e|0,n=e+1,max=e>=EMAX,c=eCost(it);
+  return`<div class="pm enr"><div class="sp">${iTag(it)}<br><small>${where} · ${iTxt(it)}${max?' · <b>최대 강화</b>':` · 다음 +${n}: 성공 <b>${ENH[n]}%</b>${e>=5?' · 실패 시 −1단계':' · 실패해도 유지'}`}</small></div>${max?'':`<button data-en="${ref}"${p.gold<c?' disabled':''}>강화 ${c.toLocaleString()}G</button>`}</div>`}).join(''):'<p class="note">강화할 장비가 없습니다.</p>';
+ return`<p>"단계가 높을수록 성공은 하늘의 별 따기야. 그래도 해 볼 텐가?" · 보유 골드 <b>${p.gold.toLocaleString()}</b></p>${rows}
+ <details class="ent"><summary>단계별 성공 확률 · 빛깔</summary><table class="rt"><tr>${ENH.slice(1).map((v,i)=>`<td><b>+${i+1}</b><br>${v}%</td>`).join('').replace(/(<td><b>\+10)/,'</tr><tr>$1').replace(/<\/td><td><b>\+11/,'</td></tr><tr><td><b>+11')}</tr></table>
+ <p class="note">+10 <span class="ii ie10"></span> 푸른 빛 · +15 <span class="ii ie15"></span> 붉은 보랏빛 · +20 <span class="ii ie20"></span> 황금 무지갯빛. +10·+15·+20을 넘을 때마다 능력치 보너스가 더 붙습니다.</p></details>`;
+}
+function enhUI(){if(S.p.s!=='town')return toast('강화는 공영월드 광장의 대장장이에게서 할 수 있습니다');dlg('대장장이 · 장비 강화',enhBody(),[{t:'가방',keep:1,fn:invUI},{t:'닫기',p:1}])}
+function enhance(ref){
+ const p=S.p,it=enhRef(ref);if(!it||(it.e|0)>=EMAX)return;const c=eCost(it);if(p.gold<c)return toast('골드가 부족합니다');
+ p.gold-=c;const e=it.e|0,n=e+1,ok=Math.random()*100<ENH[n],nm=iName(it);
+ if(ok){it.e=n;log(`강화 성공! ${nm} +${n} (확률 ${ENH[n]}%)`,'r'+Math.min(5,it.r+(n>=10?1:0)));
+  if(n===10||n===15||n===20){const t={10:'푸른',15:'붉은 보랏',20:'황금 무지갯'}[n];toast(`+${n} 달성! ${nm}에 ${t}빛이 깃듭니다`);emitEv('chat',{t:`★ ${nm} +${n} 강화 성공!`})}else toast(`강화 성공! +${n}`)}
+ else{const d=e>=5;if(d)it.e=e-1;log(`강화 실패… ${nm} ${d?`+${e} → +${e-1}`:`+${e} 유지`} (확률 ${ENH[n]}%)`,'bad');toast(d?`강화 실패 · +${e-1}로 하락`:'강화 실패 · 단계 유지')}
+ save();pushPresence();renderAll();$('dB').innerHTML=enhBody();
+}
 function itemAct(a,v){
  const p=S.p;
  if(a==='eq'){const it=p.bag[+v];if(!it)return;p.bag.splice(+v,1);if(p.eq[it.s])p.bag.push(p.eq[it.s]);p.eq[it.s]=it;log(`${iName(it)} 장착`,'r'+it.r);if(it.r===5)toast('신화의 빛이 몸을 감쌉니다')}
  else if(a==='uq'){const it=p.eq[v];if(!it)return;if(p.bag.length>=BAGMAX)return toast('가방이 가득 찼습니다');p.eq[v]=null;p.bag.push(it)}
- else if(a==='sell'){const it=p.bag[+v];if(!it||it.u)return;p.bag.splice(+v,1);p.gold+=RAR[it.r].v;log(`${iName(it)}을(를) ${RAR[it.r].v}골드에 팔았습니다`,'sys')}
+ else if(a==='sell'){const it=p.bag[+v];if(!it||it.u)return;p.bag.splice(+v,1);p.gold+=iVal(it);log(`${iName(it)}을(를) ${iVal(it)}골드에 팔았습니다`,'sys')}
  save();pushPresence();renderAll();$('dB').innerHTML=invBody();
 }
 
@@ -504,6 +547,12 @@ const SPRV={zombie:['skel',{w:'#9bbf7a',g:'#6e8f52'}],hobgob:['goblin',{g:'#d982
 for(const[id,[b,o]]of Object.entries(SPRV))SPR[id]={p:{...SPR[b].p,...o},a:SPR[b].a};
 SPR.fire={p:{r:'#e8501e',y:'#ffc52e',w:'#fff3b0',b:'#7a4a24'},a:["............",".....r......","....rr..r...","...ryr.rr...","...ryyrryr..","..ryyyyyyr..","..ryywwyyr..","...ryyyyr...","..bbrrrrbb..",".bbbbbbbbbb.","..bb....bb..","............"]};
 SPR.elev={p:{m:'#5d6670',w:'#c9d1d9',y:'#f2c230'},a:["............",".mmmmmmmmmm.",".mmmmyymmmm.",".mmmmmmmmmm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mwwwkkwwwm.",".mmmmmmmmmm."]};
+const IART={w:["..........kk",".........kmk","........kmk.",".......kmk..","......kmk...",".....kmk....",".kk.kmk.....","..kkmk......","..kykk......",".kbk.kk.....","kbk.........","kk.........."],
+ a:["............",".kkk....kkk.","kmmmkkkkmmmk","kmmmmmmmmmmk","kkmmmmmmmmkk",".kmmmyymmmk.",".kmmmyymmmk.",".kmmmmmmmmk.",".kmmmmmmmmk.",".kmmmmmmmmk.","..kkkkkkkk..","............"],
+ j:["...kkkkkk...","..k......k..",".k........k.",".k........k.","..k......k..","...k....k...","....kyyk....","...kmmmmk...","..kmmwmmmk..","..kmmmmmmk..","...kmmmmk...","....kkkk...."]};
+for(const s of'waj')RAR.forEach((r,i)=>{SPR['i'+s+i]={p:{m:r.c,y:'#f2c230',b:'#7a4a24',w:'#ffffff'},a:IART[s]}});
+SPR.iju={p:{m:'#ffd400',y:'#c0392b',b:'#7a4a24',w:'#ffffff',k:'#8a6d00'},a:IART.j};
+SPRV.smith=['fighter',{m:'#6b4a2b',r:'#c0392b',b:'#3a3a3a',w:'#9aa3ad'}];SPR.smith={p:{...SPR.fighter.p,...SPRV.smith[1]},a:SPR.fighter.a};
 const SP={};
 for(const[id,{p,a}]of Object.entries(SPR)){const c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');
  a.forEach((r,y)=>[...r].forEach((ch,x)=>{const col=p[ch]||PAL[ch];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}));SP[id]=c.toDataURL()}
@@ -517,7 +566,7 @@ const GUIDE=[
  {t:'환영합니다',b:()=>`<p>셀 앤 소서리는 <b>스프레드시트처럼 보이는 화면</b> 속에서 즐기는 D&amp;D 규칙 기반 RPG입니다. 당신은 <b>공영월드</b>에 신입으로 들어와 업무(퀘스트)를 해결하며 승진하고, 궁극의 아이템 <b>유진배</b>를 찾아 떠납니다. 셀 하나가 맵의 한 칸입니다.</p><dl class="keys"><dt>리본</dt><dd>캐릭터 시트: HP·경험치, 능력치, 방어도, 가방, 기술, 퀘스트</dd><dt>수식 입력줄</dt><dd>클릭한 셀의 정보 (몬스터 능력치 등)</dd><dt>시트 탭</dt><dd>지역: 마을 → 던전 B1 → 던전 B2 (숫자 = 접속자 수)</dd><dt>메모 창</dt><dd>채팅과 전투 기록</dd><dt>상태 표시줄</dt><dd>마지막 주사위 결과</dd></dl>`},
  {t:'이동과 행동',b:()=>`<div class="gc wide">${img(S.p.c)}<p><b>초록 테두리가 있는 셀이 당신</b>입니다. 한 번 움직이면 한 턴이 지나고, 그때 몬스터도 움직입니다.</p></div>${KEYS}<p style="margin-top:10px">대상을 향해 이동하면 행동합니다. 몬스터는 <b>공격</b>, NPC는 <b>대화</b>, 상자는 <b>열기</b>, 파란 밑줄 링크 셀은 <b>지역 이동</b>입니다.</p>`},
  {t:'전투 규칙',b:()=>`<p>공격할 때 <b>d20 + 명중 보정</b>을 굴려 대상의 <b>방어도(AC)</b> 이상이면 명중합니다.</p><ul><li><b>20</b>: 치명타 — 피해 주사위 2배</li><li><b>1</b>: 대실패 — 무조건 빗나감</li><li>몬스터도 당신의 AC를 상대로 똑같이 굴립니다</li><li>셀 아래쪽 막대가 남은 HP입니다</li><li>위험하면 <b>Q</b>로 물약, <b>E</b>로 클래스 기술</li><li>쓰러지면 마을에서 부활하고 골드 절반을 잃습니다</li></ul><p>던전에서는 주변 5칸만 보입니다. 처음에는 몬스터가 약한 B1부터 가세요.</p>`},
- {t:'아이템 등급',b:()=>`<p>몬스터(B1 30% → B10 48%)와 상자(50% → 68%)에서 <b>무기 · 방어구 · 장신구</b>가 나옵니다. <b>깊은 층일수록 높은 등급이 잘 나와요.</b> 보스는 반드시 떨어뜨리고, 등급을 3번 굴려 가장 좋은 것을 줍니다. <b>I</b> 키로 가방을 열어 장착하거나 팔 수 있어요.</p><table class="rt">${RAR.map((r,i)=>`<tr><td><b style="color:${r.c}">${r.n}</b></td><td>B1 ${pct(rarW(1)[i])}%</td><td>B5 ${pct(rarW(5)[i])}%</td><td>B10 ${pct(rarW(10)[i])}%</td><td>${iTxt({s:'w',r:i})}</td><td>판매 ${r.v}G</td></tr>`).join('')}</table><p><b style="color:#c99700">신화</b> 아이템을 장착하면 캐릭터 주변에 <b>노란 빛</b>이 돌고, 다른 플레이어에게도 보입니다. 메인 업무의 마지막 보상 <b>유진배</b>도 신화 장신구예요.</p>`},
+ {t:'아이템 등급',b:()=>`<p>몬스터(B1 30% → B10 48%)와 상자(50% → 68%)에서 <b>무기 · 방어구 · 장신구</b>가 나옵니다. <b>깊은 층일수록 높은 등급이 잘 나와요.</b> 보스는 반드시 떨어뜨리고, 등급을 3번 굴려 가장 좋은 것을 줍니다. <b>I</b> 키로 가방을 열어 장착하거나 팔 수 있어요.</p><table class="rt">${RAR.map((r,i)=>`<tr><td><b style="color:${r.c}">${r.n}</b></td><td>B1 ${pct(rarW(1)[i])}%</td><td>B5 ${pct(rarW(5)[i])}%</td><td>B10 ${pct(rarW(10)[i])}%</td><td>${iTxt({s:'w',r:i})}</td><td>판매 ${r.v}G</td></tr>`).join('')}</table><p><b>강화</b>: 광장의 대장장이(또는 가방의 강화 버튼)에서 최대 <b>+20</b>까지 강화할 수 있어요. 단계가 오를수록 성공 확률이 희박해집니다(+1 95% → +10 25% → +15 4% → +20 0.3%). +6부터는 실패하면 1단계 내려가요. <span class="ii ie10"></span>+10 푸른 빛 · <span class="ii ie15"></span>+15 붉은 보랏빛 · <span class="ii ie20"></span>+20 황금 무지갯빛.</p><p><b style="color:#c99700">신화</b> 아이템을 장착하면 캐릭터 주변에 <b>노란 빛</b>이 돌고, 다른 플레이어에게도 보입니다. 메인 업무의 마지막 보상 <b>유진배</b>도 신화 장신구예요.</p>`},
  {t:'몬스터 도감',b:()=>`<p>빨간 셀이 몬스터, 진한 빨간 셀이 보스입니다. 처치하면 30초 뒤(보스는 2분 뒤) 다시 나타납니다.</p><div class="gd">${Object.entries(MON).map(([id,T])=>card(id,T.n+(T.boss?' <em>보스</em>':''),[`CR ${T.cr} · HP ${T.hp} · AC ${T.ac}`,`공격 ${sg(T.atk)} · 피해 ${T.dmg[0]}d${T.dmg[1]}+${T.dmg[2]} · 경험치 ${T.xp}`,`출현: ${WHERE[id]}`])).join('')}</div>`},
  {t:'마을과 NPC',b:()=>`<p>파란 셀이 NPC입니다. 부딪히면 대화창이 열립니다.</p><div class="gd">${card('shop','상인',['잡화점 앞','치유 물약(2d4+2 회복) 25골드'])}${card('inn','여관 주인',['여관 앞','10골드에 HP·기술 대기 전부 회복'])}${card('board','게시판',['길드 앞','퀘스트 수락·완료 보상'])}${card('chest','상자',['던전 곳곳 (노란 셀)','골드, 가끔 물약 · 90초 뒤 다시 생김'])}</div><p>마을 아래쪽 <b class="lk">▶ 던전 B1</b> 셀을 밟으면 던전으로 들어갑니다.</p>`},
  {t:'함께 플레이 · 파티',b:()=>`<p>이 페이지를 <b>지금 열어 둔 사람들</b>이 같은 세계에서 실시간으로 함께 플레이합니다. 색 테두리와 이름표가 붙은 셀이 다른 플레이어예요. 혼자일 때만 봇 4명이 등장합니다.</p><div class="gd">${['fighter','cleric','wizard','rogue'].map(c=>card(c,CMP[c][0]+' <small style="display:inline">용병</small>',[CLS[c].n+' · '+CMP[c][1]])).join('')}</div><ul><li><b>P</b> 또는 리본 <b>파티 관리</b>: 접속한 플레이어 초대, 길드 용병 고용 (30골드, 마을에서)</li><li>파티는 플레이어와 용병을 합쳐 <b>최대 4명</b></li><li>같은 시트의 파티원끼리 <b>경험치를 나누고</b>, 파티원은 안개 너머로도 보입니다 (★ 표시)</li><li>용병은 당신을 따라다니며 싸우고, 기절하면 마을에서 회복됩니다</li><li><b>Enter</b>로 채팅, <b>Esc</b>로 보스 키</li></ul>`}];
@@ -536,8 +585,8 @@ function buildTown(){
  for(let x=1;x<COLS-1;x++)g[13][x]=',';
  for(let y=1;y<ROWS-1;y++)g[y][18]=',';
  for(const[bx,by,bw,bh]of[[3,3,8,6],[24,3,8,6],[25,17,7,5]])for(let y=by-1;y<=by+bh;y++)for(let x=bx-1;x<=bx+bw;x++)g[y][x]=(y>=by&&y<by+bh&&x>=bx&&x<bx+bw)?'H':(g[y][x]==='T'?'.':g[y][x]);
- g[12][21]='.';g[11][21]='.';g[25][20]='.';
- const npcs={[K(20,25)]:'elev',[K(21,12)]:'hr',[K(6,9)]:'shop',[K(27,9)]:'inn',[K(28,16)]:'board'};
+ g[12][21]='.';g[11][21]='.';g[25][20]='.';g[9][9]='.';
+ const npcs={[K(9,9)]:'smith',[K(20,25)]:'elev',[K(21,12)]:'hr',[K(6,9)]:'shop',[K(27,9)]:'inn',[K(28,16)]:'board'};
  g[25][18]='>';
  return{g,npcs,links:{[K(18,25)]:'b1'},labels:{[K(21,11)]:'인사팀',[K(6,5)]:'잡화점',[K(27,5)]:'여관',[K(28,19)]:'길드'}};
 }
@@ -729,6 +778,7 @@ function npc(id){
  const p=S.p;
  if(id==='hr')return hrTalk();
  if(id==='elev')return elevUI();
+ if(id==='smith')return enhUI();
  if(id==='shop'){const body=()=>`<p>"치유 물약 한 병에 25골드. 2d4+2만큼 회복된다네."</p><p>보유: 골드 <b>${p.gold}</b> · 물약 <b>${p.pots}</b></p>`;
   dlg('잡화점',body(),[{t:'닫기'},{t:'물약 구매 (25골드)',p:1,keep:1,fn:()=>{if(p.gold<25)return toast('골드가 부족합니다');p.gold-=25;p.pots++;log('치유 물약을 구매했습니다 (-25골드)','sys');$('dB').innerHTML=body();save();renderRibbon()}}])}
  else if(id==='inn')dlg('여관',`<p>"하룻밤 10골드. 푹 쉬면 HP와 기술 대기가 모두 회복돼요."</p><p>HP ${p.hp}/${p.max} · 골드 ${p.gold}</p>`,[{t:'닫기'},{t:'휴식 (10골드)',p:1,fn:()=>{if(p.gold<10)return toast('골드가 부족합니다');p.gold-=10;p.hp=p.max;p.cd=0;for(const c of S.cp){c.down=false;c.hp=c.max}log('여관에서 휴식했습니다. HP 전부 회복','good');save();renderAll()}}]);
@@ -1036,7 +1086,9 @@ const DOC=[
  ['맵','도트 스프라이트','몬스터·NPC·상자·클래스를 12×12 도트 그림으로 셀 안에 이름과 함께 표시. 셀 색과 그림 두 가지로 한눈에 구분.','프로토타입'],
  ['맵','첫 접속 가이드','처음 접속하면 7장짜리 가이드(화면 구성, 조작, 전투 규칙, 아이템 등급, 몬스터 도감, NPC, 함께 플레이)가 열린 뒤 캐릭터 생성. ? 키나 리본에서 다시 보기.','프로토타입'],
  ['맵','존 이동','HYPERLINK 셀(계단·포털)을 밟으면 시트 탭이 바뀜. 공영월드 → B1 → … → B10. 한 번 가 본 층은 광장의 엘리베이터로 바로 이동.','프로토타입'],
- ['던전','10층 구성','B1 창고 · B2 서고 · B3 하수도 · B4 회의실 미궁 · B5 서버실 · B6 기록 보관소 · B7 야근 회랑 · B8 미노의 미궁 · B9 망령의 결재선 · B10 최종 결재실. 층마다 몬스터 등급이 오름(코볼트 → … → 트롤·레이스).','프로토타입'],
+ ['아이템','강화 +1~+20','광장의 대장장이에서 골드로 강화. 성공 확률 +1 95% · +5 70% · +10 25% · +12 13% · +15 4% · +17 1.5% · +20 0.3%. +1~+5 실패 시 유지, +6부터 실패 시 1단계 하락(파괴 없음). 비용 (15+등급 판매가)×(현재단계+1)^1.6. 능력치: 무기 피해 +0.6/단계·명중 +1/3단계, 방어구 방어도 +1/2단계, 장신구 고루. +10·+15·+20마다 보너스 +1씩.','프로토타입'],
+ ['아이템','강화 빛깔','아이템 아이콘(무기·방어구·장신구, 등급 색) 테두리: +10 푸른 빛, +15 붉은 보랏빛(맥동), +20 황금→빨강→보라→파랑으로 도는 무지갯빛. 단계 숫자 배지도 같은 색. 리본에 장착 장비 3칸 아이콘 표시.','프로토타입'],
+  ['던전','10층 구성','B1 창고 · B2 서고 · B3 하수도 · B4 회의실 미궁 · B5 서버실 · B6 기록 보관소 · B7 야근 회랑 · B8 미노의 미궁 · B9 망령의 결재선 · B10 최종 결재실. 층마다 몬스터 등급이 오름(코볼트 → … → 트롤·레이스).','프로토타입'],
  ['던전','복잡도','깊을수록 방이 많고 작아지며(B3 8개 → B10 15개 안팎), 순환 통로·막다른 길·꺾인 통로가 늘고, B7부터 시야가 5.5칸 → 4.5칸으로 좁아짐.','프로토타입'],
  ['던전','층별 보상','등급 가중치 ×(1+0.1×(층-1))^등급, 드롭 확률 몬스터 30→48%, 상자 50→68%. B10 신화 약 1.3%(B1 0.1%). 높은 등급일수록 확률이 낮은 순서는 유지.','프로토타입'],
  ['던전','모닥불','층마다 1~3개(B1~3: 1, B4~7: 2, B8~10: 3). 모닥불 주변 2칸은 안전지대: 몬스터가 그 안의 플레이어·용병을 공격하지 않고 들어오지도 않음. 안전지대 안에서는 플레이어·용병도 공격(근접·매직 미사일)할 수 없음. 다른 플레이어에게도 똑같이 적용.','프로토타입'],
@@ -1053,12 +1105,12 @@ const DOC=[
  ['기술','클라이언트','TypeScript + DOM 그리드(셀 질감 유지). 큰 맵은 보이는 영역만 그리는 가상 스크롤.','다음 단계'],
  ['기술','서버','지금은 플랫폼의 실시간 room 기능으로 동기화(호스트 = 접속자 중 1명). 정식 서비스는 Node.js + Colyseus 서버 권위 판정으로 옮겨 치트를 막음.','다음 단계'],
  ['계정','접속 정보 파일','로그인 시 이름과 접속 토큰(비밀번호 해시, 원문 아님)을 셀앤소서리_접속정보.txt로 저장. 데스크톱 앱: 바탕화면에 바로 저장하고 다시 열면 자동으로 읽어 접속, 로그아웃 시 휴지통으로. 브라우저: 저장 창으로 받고, 재접속 때 "접속 정보 파일로 접속"에서 그 파일을 골라 접속.','프로토타입'],
- ['계정','이름 + 비밀번호 로그인','개인정보 없이 이름과 비밀번호만으로 접속. 처음 쓰는 이름이면 입력한 비밀번호가 초기 비밀번호가 되고, 다음부터 이전 진행을 이어 함. 비밀번호는 저장하지 않고 PBKDF2 해시만 보관, 진행은 8초마다 서버 저장. 리본에서 비밀번호 변경·로그아웃.','프로토타입'],
+ ['계정','이름 + 비밀번호 로그인','개인정보 없이 이름과 비밀번호만으로 접속. 처음 쓰는 이름이면 입력한 비밀번호가 초기 비밀번호가 되고, 다음부터 이전 진행을 이어 함. 계정·진행은 서버 없이 이 PC에만 저장(비밀번호는 PBKDF2 해시만 보관), 진행은 8초마다 저장. 리본에서 비밀번호 변경·로그아웃.','프로토타입'],
  ['기술','저장','PostgreSQL(계정·캐릭터·인벤토리) + Redis(존 상태·세션·리젠 타이머).','다음 단계'],
  ['기술','맵 제작 도구','진짜 .xlsx를 맵 에디터로 사용: SheetJS로 셀 채우기 색·값을 읽어 맵 JSON으로 변환. 기획자가 스프레드시트로 레벨 디자인.','다음 단계'],
  ['주의','상표·라이선스','특정 회사의 로고·제품명은 쓰지 않고 일반 스프레드시트 스타일만 사용. D&D 고유 명칭 대신 SRD 5.1(CC-BY-4.0) 범위의 규칙·몬스터만 쓰고 출처 표기.','필수'],
  ['로드맵','1단계 · 2~3주','싱글 프로토타입 다듬기, xlsx 맵 임포터, 장비 슬롯·아이템, 밸런스.',''],
- ['로드맵','2단계 · 4~6주','전용 서버 이전, 계정·로그인, 캐릭터 저장 서버화, 파티 던전 인스턴스.',''],
+ ['로드맵','2단계 · 4~6주','전용 서버 이전, (필요 시) 여러 PC에서 이어 하기용 계정 서버, 파티 던전 인스턴스.',''],
  ['로드맵','3단계','레이드(보스 전용 시트), 거래소, 길드, 시즌 던전.','']];
 function renderDoc(){
  const G=$('grid');G.className='grid doc';
@@ -1079,7 +1131,7 @@ function renderRibbon(){
  <section class="grp"><div class="gb qst"><button class="sq" data-act="story">${(()=>{const c=STORY[p.ch];return c?`<b>제${p.ch+1}장 · ${c.n}</b><span>${p.chp>=c.need&&c.t!=='talk'?'✔ 인사팀장에게 보고':c.goal+(c.need>1?` · ${Math.min(p.chp,c.need)}/${c.need}`:'')}</span>`:'<b>메인 업무 완료</b><span>유진배 보유 · 공영월드의 전설</span>'})()}</button></div><h6>메인 업무 · J</h6></section>
  <section class="grp"><div class="gb stats">${p.st.map((v,i)=>`<div><small>${STN[i]}</small><b>${v}</b><span>${sg(md(v))}</span></div>`).join('')}</div><h6>능력치</h6></section>
  <section class="grp"><div class="gb kv"><div><small>방어도</small><b>${pAC(p)}</b></div><div><small>명중</small><b>${sg(am+eqSum(p).atk+prof(p.lv))}</b></div><div><small>피해</small><b>${C.dmg[0]}d${C.dmg[1]}${sg(am+eqSum(p).dmg)}</b></div></div><h6>전투 · ${C.wpn}</h6></section>
- <section class="grp"><div class="gb kv"><div><small>골드</small><b>${p.gold}</b></div><div><small>물약</small><b>${p.pots}</b></div>${p.key?'<div title="B10 보스방 열쇠"><small>열쇠</small><b style="color:#b8860b">보스방</b></div>':''}<button class="rbtn" data-act="items"${hasMyth(p)?' style="color:#a87b00;font-weight:700"':''}>장비<br><small>I · ${p.bag.length}/${BAGMAX}</small></button><button class="rbtn" data-act="pot">물약 사용<br><small>Q</small></button></div><h6>가방</h6></section>
+ <section class="grp"><div class="gb kv"><div><small>골드</small><b>${p.gold}</b></div><div><small>물약</small><b>${p.pots}</b></div>${p.key?'<div title="B10 보스방 열쇠"><small>열쇠</small><b style="color:#b8860b">보스방</b></div>':''}<div class="eqi" title="장착 중인 장비">${['w','a','j'].map(k=>iIcon(p.eq[k])).join('')}</div><button class="rbtn" data-act="items"${hasMyth(p)?' style="color:#a87b00;font-weight:700"':''}>장비<br><small>I · ${p.bag.length}/${BAGMAX}</small></button><button class="rbtn" data-act="pot">물약 사용<br><small>Q</small></button></div><h6>가방</h6></section>
  <section class="grp"><div class="gb"><button class="rbtn big" data-act="sk"${p.cd?' aria-disabled="true"':''}>${C.sk}<br><small>${p.cd?p.cd+'턴 대기':'E · 준비됨'}</small></button></div><h6>기술</h6></section>
  <section class="grp"><div class="gb qst">${p.qa?`<b>${q.n}</b><div class="bar x"><i style="width:${p.qh/q.need*100}%"></i><em>${p.qh} / ${q.need}</em></div>`:'<span>길드 게시판에서 의뢰를 받으세요</span>'}</div><h6>의뢰</h6></section>
  <section class="grp"><div class="gb"><button class="rbtn big" data-act="party">파티 관리<br><small>P · ${partySize()}/4</small></button></div><h6>파티</h6></section>
@@ -1093,7 +1145,7 @@ function renderMeta(){
  const near=S.w[p.s].m.some(m=>!m.dead&&visible(m.x,m.y)&&man(m.x,m.y,p.x,p.y)<=3);
  $('stL').textContent=near?'전투 중':'준비';
  $('stM').textContent=lastRoll;
- setH($('stR'),`${S.acct?(db?(dirty||writing?'저장 대기':'서버 저장됨')+' · ':'')+'':'체험 모드 · '}${room?(room.connected()?'● 실시간 연결':'○ 연결 중'):'오프라인'} · 턴 ${S.turn} <button data-act="zo" aria-label="축소">−</button>${Math.round(S.z*100)}%<button data-act="zi" aria-label="확대">+</button>`);
+ setH($('stR'),`${S.acct?(db?(dirty||writing?'저장 대기':'PC에 저장됨')+' · ':'')+'':'체험 모드 · '}${room?(room.connected()?'● 실시간 연결':'○ 연결 중'):'오프라인'} · 턴 ${S.turn} <button data-act="zo" aria-label="축소">−</button>${Math.round(S.z*100)}%<button data-act="zi" aria-label="확대">+</button>`);
 }
 function renderBoss(){
  const R=[['인건비',4200,4200,4350],['임차료',1100,1100,1100],['소모품',230,185,260],['출장비',640,410,720],['교육비',150,0,300],['마케팅',900,1250,1100]];
@@ -1117,18 +1169,19 @@ function creation(first){
 const fresh=()=>({acct:null,on:false,cp:[],cid:0,pt:null,inv:null,p:makeP('모험가','fighter'),w:null,turn:0,log:[],view:'town',sel:null,z:1,boss:false});
 /* ---------- 계정 (이름 + 비밀번호, 개인정보 없음) ---------- */
 /* accounts/<sha256(이름 소문자)> 문서 하나 = 계정 하나: {name, salt, hash, save, updated}.
-   비밀번호는 저장하지 않고 PBKDF2(150,000회) 해시만 저장. 진행은 8초마다 바뀐 경우에만 서버에 저장. */
+   비밀번호는 저장하지 않고 PBKDF2(150,000회) 해시만 저장. 진행은 바뀐 경우 이 PC에 저장(서버 없음). */
 let db=null,dbTried=false,dirty=false,writing=false,lastSaved=0,warned=false;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const enc=t=>new TextEncoder().encode(t);
 const sha=async t=>hex(await crypto.subtle.digest('SHA-256',enc(t)));
 async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',enc(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:150000,hash:'SHA-256'},k,256))}
 const acctRef=key=>db.doc('accounts/'+key);
-function connectDb(){
- if(dbTried)return Promise.resolve(db);dbTried=true;
- const use=window.claude?.use?window.claude.use('db').catch(()=>null):Promise.resolve(null);
- return Promise.race([use,new Promise(r=>setTimeout(()=>r(null),10000))]).then(d=>{db=d||null;if($('lSt'))$('lSt').textContent=db?'서버 저장소에 연결됨':'서버 저장소에 연결할 수 없습니다. 로그인 없이 체험하면 이 기기에만 저장돼요.';return db});
-}
+/* 계정 저장소: 서버 없이 이 PC(브라우저 저장소)에만 저장. 기존 코드와 같은 doc().get/set/update 모양 */
+const LOCALDB={doc:p=>{const k='sns-db:'+p,rd=()=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+ return{get:async()=>{const v=rd();return{exists:!!v,data:()=>Object.freeze(v),metadata:{fromCache:false}}},
+  set:async v=>{localStorage.setItem(k,JSON.stringify(v))},
+  update:async v=>{const o=rd();if(!o)throw{code:'not_found'};localStorage.setItem(k,JSON.stringify({...o,...v}))}}}};
+function connectDb(){dbTried=true;db=LOCALDB;return Promise.resolve(db)}
 function packSave(){return{v:1,p:S.p,cp:S.cp,cid:S.cid,guided:!!S.guided,z:S.z,turn:S.turn,seen:Object.fromEntries(DUNS.map(id=>[id,(S.w?.[id]?.seen||[]).join('')]))}}
 function unpack(sv,acct){
  const p=sv&&sv.p;if(!p||!CLS[p.c]||!Array.isArray(p.st))return false;
@@ -1142,7 +1195,7 @@ function save(){if(!S)return;if(S.acct){dirty=true;return}try{if(S.on)localStora
 async function flush(){
  if(!db||!S?.acct||!dirty||writing)return;writing=true;dirty=false;
  try{await acctRef(S.acct.key).update({save:packSave(),updated:Date.now()});lastSaved=Date.now()}
- catch(e){dirty=true;if(!warned){warned=true;toast(e?.code==='not_permitted'?'서버 저장 권한이 없습니다 (공유 권한이 보기 전용)':'서버 저장에 실패했습니다. 잠시 후 다시 시도합니다')}}
+ catch(e){dirty=true;if(!warned){warned=true;toast('이 PC에 진행을 저장하지 못했습니다 (브라우저 저장 공간을 확인하세요)')}}
  writing=false;renderMeta();
 }
 /* 이 PC에 저장: 이름 + 비밀번호의 PBKDF2 해시(원문 비밀번호는 저장하지 않음). 비밀번호를 바꾸거나 로그아웃하면 무효·삭제 */
@@ -1204,7 +1257,7 @@ async function autoLogin(cred,src){
  dlg('셀 앤 소서리 — 자동 접속',`<p><b>${esc(au.n)}</b> 계정으로 접속하는 중…</p><p class="note">${esc(src)}를 사용합니다.</p><p id="lErr" class="lerr" role="alert"></p>`,[{t:'다른 계정으로 접속',x:1,fn:()=>{logging=false;if(!cred)authDel();loginUI()}}]);
  logging=true;await connectDb();
  const fail=t=>{logging=false;if(!$('dlg').hidden&&$('dT').textContent.includes('자동')){loginUI(au.n);$('lErr').textContent=t}};
- if(!db)return fail('서버 저장소에 연결할 수 없어 자동 접속하지 못했습니다');
+ if(!db)return fail('저장소를 열 수 없어 자동 접속하지 못했습니다');
  try{const key=await sha('sns-name:'+au.n.toLowerCase()),snap=await acctRef(key).get();
   if($('dlg').hidden||!$('dT').textContent.includes('자동'))return;
   const a=snap.exists?snap.data():null;
@@ -1221,7 +1274,7 @@ function loginUI(pre){
  <div class="lalt"><button type="button" id="lFile">접속 정보 파일로 접속</button>${hasFs()?'<button type="button" id="lDesk">바탕화면 접속 정보로 접속</button>':''}<button type="button" id="lInst" hidden>데스크톱 앱으로 설치</button><input type="file" id="lFileI" accept=".txt,text/plain" hidden></div>
  <p class="note" id="lAltN">${hasFs()?'데스크톱 앱에서는 바탕화면의 접속 정보 파일로 자동 접속합니다.':'브라우저에서는 페이지가 바탕화면에 직접 쓸 수 없어 저장 창이 열립니다. 저장 위치를 바탕화면으로 고르세요. 데스크톱 앱으로 설치하면 바탕화면 저장과 자동 접속이 저절로 됩니다.'}</p>
  <p class="note">게임 전용 비밀번호입니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 여러 사람이 쓰는 PC라면 저장하지 마세요.</p>
- <p class="note" id="lSt">${db?'서버 저장소에 연결됨':dbTried?'서버 저장소에 연결할 수 없습니다. 로그인 없이 체험하면 이 기기에만 저장돼요.':'서버 저장소에 연결하는 중…'}</p><p id="lErr" class="lerr" role="alert"></p>`,
+ <p class="note" id="lSt">계정과 게임 진행은 서버 없이 <b>이 PC에만</b> 저장됩니다. 다른 PC나 다른 브라우저에서는 이어 할 수 없어요.</p><p id="lErr" class="lerr" role="alert"></p>`,
  [{t:'로그인 없이 체험',x:1,fn:guestStart},{t:'접속',p:1,keep:1,fn:doLogin}]);
  $('lFile').onclick=()=>$('lFileI').click();$('lFileI').onchange=e=>fileLogin(e.target.files[0]);
  if($('lDesk'))$('lDesk').onclick=deskLogin;
@@ -1237,7 +1290,7 @@ async function doLogin(){
  if(!crypto?.subtle)return err('이 브라우저에서는 로그인을 쓸 수 없습니다');
  logging=true;$('lErr').textContent='확인 중…';
  await connectDb();
- if(!db)return err('서버 저장소에 연결할 수 없습니다. "로그인 없이 체험"을 눌러 주세요');
+ if(!db)return err('저장소를 열 수 없습니다. "로그인 없이 체험"을 눌러 주세요');
  if(OTH.some(o=>o.pr.n.toLowerCase()===name.toLowerCase()))return err('같은 이름으로 이미 접속 중인 사람이 있습니다');
  try{
   const key=await sha('sns-name:'+name.toLowerCase()),snap=await acctRef(key).get();
@@ -1253,7 +1306,7 @@ async function doLogin(){
    if(keep){authSet(name,hash);saveCred(name,hash)}else authDel();
    enterAcct(key,{name},name,true);
   }
- }catch(e){err(e?.code==='not_permitted'?'이 페이지에 저장할 권한이 없습니다. 소유자에게 참여 권한을 요청하세요':'접속 중 문제가 생겼습니다. 다시 시도해 주세요')}
+ }catch(e){err('접속 중 문제가 생겼습니다. 다시 시도해 주세요')}
 }
 function newChar(acct,isNew){
  const played=S.on&&!S.acct&&(S.turn>0||S.p.xp>0);
@@ -1268,14 +1321,14 @@ function guestStart(){
 }
 function acctUI(){
  if(!S.acct)return loginUI();
- dlg('계정',`<p><b>${esc(S.acct.name)}</b> 계정으로 접속 중입니다.</p><p class="note">${lastSaved?'마지막 서버 저장: '+new Date(lastSaved).toLocaleTimeString('ko-KR'):'아직 서버에 저장하지 않았습니다'}</p>
+ dlg('계정',`<p><b>${esc(S.acct.name)}</b> 계정으로 접속 중입니다.</p><p class="note">${lastSaved?'마지막 저장(이 PC): '+new Date(lastSaved).toLocaleTimeString('ko-KR'):'아직 저장하지 않았습니다'}</p>
  <h4>비밀번호 변경</h4><label class="fl">현재 비밀번호<input id="aCur" type="password" maxlength="32" autocomplete="current-password"></label><label class="fl">새 비밀번호 (4자 이상)<input id="aNew" type="password" maxlength="32" autocomplete="new-password"></label><p id="lErr" class="lerr" role="alert"></p>`,
  [{t:'로그아웃',fn:logout},{t:'닫기',x:1},{t:'비밀번호 변경',p:1,keep:1,fn:changePw}]);
 }
 async function changePw(){
  const err=t=>{$('lErr').textContent=t},cur=$('aCur').value,nw=$('aNew').value;
  if(nw.length<4)return err('새 비밀번호는 4자 이상이어야 합니다');
- if(!db)return err('서버 저장소에 연결되어 있지 않습니다');
+ if(!db)return err('저장소를 열 수 없습니다');
  try{err('확인 중…');const snap=await acctRef(S.acct.key).get(),a=snap.exists?snap.data():null;
   if(!a||await pbk(cur,a.salt)!==a.hash)return err('현재 비밀번호가 맞지 않습니다');
   const salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);const nh=await pbk(nw,salt);await acctRef(S.acct.key).update({salt,hash:nh,updated:Date.now()});if(authGet())authSet(S.acct.name,nh);if(hasFs()&&await readDeskCred())saveCred(S.acct.name,nh);else if(authGet())saveCred(S.acct.name,nh);
@@ -1292,6 +1345,7 @@ async function logout(){
 const TABS=['파일','홈','삽입','페이지 레이아웃','수식','데이터','검토','보기'];
 $('rt').innerHTML=TABS.map(t=>`<button class="${t==='홈'?'on':''}" data-rt="${t}">${t}</button>`).join('');
 $('rt').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!=='홈')toast(`'${b.dataset.rt}' 탭은 위장용입니다. 게임 기능은 홈 탭에 있어요`)});
+$('dB').addEventListener('click',e=>{const t=e.target.closest('[data-en]');if(t&&!t.disabled)enhance(t.dataset.en)});
 $('dB').addEventListener('click',e=>{const t=e.target.closest('[data-el]');if(t&&S.p.s==='town'){closeDlg();travel(t.dataset.el)}});
 $('dB').addEventListener('click',e=>{const t=e.target.closest('[data-it]');if(t&&!t.disabled){const[a,v]=t.dataset.it.split(':');return itemAct(a,v)}});
 $('dB').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;const i=b.dataset.pa.indexOf(':'),a=i<0?b.dataset.pa:b.dataset.pa.slice(0,i),v=i<0?'':b.dataset.pa.slice(i+1);
@@ -1344,7 +1398,7 @@ function start(data){
  if(d){S=Object.assign(fresh(),d);S.boss=false;S.sel=null;S.inv=null;S.cp=S.cp||[];normItems(S.p);initWorld();placeBots();placeComps();document.documentElement.style.setProperty('--z',S.z);renderLog();needFollow=true;renderAll();if(S.acct){dirty=true;connectDb()}}
  else{renderAll();log('셀 앤 소서리에 오신 것을 환영합니다','sys');startLogin()}
  window.claude?.hot?.snapshot?.(()=>S);
- setInterval(worldTick,900);setInterval(flush,8000);
+ setInterval(worldTick,900);setInterval(flush,3000);
  addEventListener('pagehide',()=>{if(S?.acct){dirty=true;flush()}});
  connectRoom();
 }
